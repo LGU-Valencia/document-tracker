@@ -1,0 +1,610 @@
+// Prisma schema for the Document Management System (DMS)
+// Database: dms-city (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// Enums
+// =====================================================
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum Role {
+  SYSTEM_ADMIN
+  OFFICE_ADMIN
+  DOCUMENT_ENCODER
+  DOCUMENT_OFFICER
+  TECHNICIAN
+  SUPERVISOR
+}
+
+enum OfficeType {
+  main
+  division
+  unit
+}
+
+enum DocumentStatus {
+  registered
+  received
+  approved
+  rejected
+  released
+  archived
+}
+
+enum DocumentTypeCode {
+  memo
+  letter
+  ordinance
+  resolution
+  report
+  contract
+  circular
+  others
+}
+
+enum DocumentClassification {
+  public
+  internal
+  confidential
+  restricted
+}
+
+enum DocumentPriority {
+  low
+  normal
+  high
+  urgent
+}
+
+enum DocumentSource {
+  internal
+  external
+}
+
+enum NotificationType {
+  document
+  system
+  reminder
+  incoming_document
+  receipt_acknowledged
+  recipient_note
+  overdue
+  archived
+}
+
+enum AttachmentStatus {
+  uploaded
+  deleted
+}
+
+enum FormDraftStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum RecipientStatus {
+  pending
+  received
+}
+
+// =====================================================
+// Auth
+// =====================================================
+
+model User {
+  id                 String        @id @default(uuid())
+  username           String?       @unique
+  email              String?       @unique
+  passwordHash       String
+  role               Role          @default(DOCUMENT_ENCODER)
+  status             AccountStatus @default(ACTIVE)
+  mustChangePassword Boolean       @default(false)
+  emailVerifiedAt    DateTime?
+  lastLoginAt         DateTime?
+  failedLoginAttempts Int          @default(0)
+  lockedUntil         DateTime?
+  ticketSection       String?
+
+  employeeId String   @unique
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  authSessions AuthSession[]
+
+  emailVerification EmailVerificationCode?
+
+  formDrafts FormDraft[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@index([status])
+}
+
+model AuthSession {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@index([expiresAt])
+}
+
+/// One active email-verification challenge per account. The six-digit code is
+/// stored only as an argon2 hash; the plaintext exists solely in the email.
+model EmailVerificationCode {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  codeHash   String
+  expiresAt  DateTime
+  lastSentAt DateTime
+  attempts   Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+// =====================================================
+// Roles & Permissions
+// =====================================================
+
+model RolePermission {
+  id         String   @id @default(uuid())
+  role       Role
+  permission String
+  createdAt  DateTime @default(now())
+
+  @@unique([role, permission])
+  @@index([role])
+}
+
+// =====================================================
+// Organization
+// =====================================================
+
+model Office {
+  id                 String              @id @default(uuid())
+  name               String
+  code               String              @unique
+  type               OfficeType
+  headName           String?
+  description        String?
+  isActive           Boolean             @default(true)
+  employees          Employee[]
+  documentRecipients DocumentRecipient[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model Employee {
+  id         String   @id @default(uuid())
+  employeeNo String   @unique
+  firstName  String
+  middleName String?
+  lastName   String
+  position   String
+  email      String   @unique
+  phone      String?
+  officeId   String?
+  office     Office?  @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  user       User?
+  isActive   Boolean  @default(true)
+  hiredAt    DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([officeId])
+}
+
+// =====================================================
+// Documents
+// =====================================================
+
+model DocumentType {
+  id          String                  @id @default(uuid())
+  name        String
+  description String?
+  isActive    Boolean                 @default(true)
+  codes       DocumentTypeCodeEntry[]
+  documents   Document[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+}
+
+model DocumentTypeCodeEntry {
+  id             String           @id @default(uuid())
+  documentTypeId String
+  documentType   DocumentType     @relation(fields: [documentTypeId], references: [id], onDelete: Cascade)
+  code           DocumentTypeCode
+  createdAt      DateTime         @default(now())
+
+  @@unique([documentTypeId, code])
+  @@index([code])
+  @@index([documentTypeId])
+}
+
+model Document {
+  id                     String                 @id @default(uuid())
+  trackingNumber         String                 @unique
+  documentNumber         String
+  title                  String
+  description            String?
+  typeId                 String
+  type                   DocumentType           @relation(fields: [typeId], references: [id])
+  classification         DocumentClassification
+  status                 DocumentStatus         @default(registered)
+  priority               DocumentPriority       @default(normal)
+  source                 DocumentSource
+  senderName             String?
+  tags                   String[]
+  originatingOfficeId    String?
+  originatingOfficeName  String?
+  encodedById            String
+  receivedById           String?
+  // "All offices" is opt-in; omitting it must never fan out to every office.
+  destinationsAllOffices Boolean                @default(false)
+  dateReceived           DateTime?
+  dueDate                DateTime?
+  deletedAt              DateTime?
+  deletedById            String?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  attachments            DocumentAttachment[]
+  trackings              DocumentTracking[]
+  archives               DocumentArchive[]
+  history                DocumentHistory[]
+  recipients             DocumentRecipient[]
+
+  @@unique([originatingOfficeId, documentNumber])
+  @@index([status])
+  @@index([originatingOfficeId])
+  @@index([typeId])
+  @@index([deletedAt])
+  @@index([documentNumber])
+}
+
+model DocumentAttachment {
+  id           String           @id @default(uuid())
+  documentId   String
+  document     Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String
+  status       AttachmentStatus @default(uploaded)
+  uploadedById String
+  uploadedAt   DateTime         @default(now())
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([documentId])
+}
+
+model DocumentTracking {
+  id         String   @id @default(uuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actorId    String
+  event      String
+  payload    Json?
+  occurredAt DateTime @default(now())
+
+  @@index([documentId])
+  @@index([actorId])
+}
+
+model DocumentArchive {
+  id             String    @id @default(uuid())
+  documentId     String
+  document       Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  archivedById   String
+  location       String?
+  retentionUntil DateTime?
+  archivedAt     DateTime  @default(now())
+
+  @@index([documentId])
+}
+
+model DocumentHistory {
+  id         String          @id @default(uuid())
+  documentId String
+  document   Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  fromStatus DocumentStatus?
+  toStatus   DocumentStatus
+  actorId    String?
+  remarks    String?
+  occurredAt DateTime        @default(now())
+
+  @@index([documentId])
+}
+
+// Receiving / Destination offices for a document.
+// Per-office receiving status tracked here independently.
+model DocumentRecipient {
+  id           String          @id @default(uuid())
+  documentId   String
+  document     Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  officeId     String?
+  office       Office?         @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  officeName   String?
+  officeCode   String?
+  status       RecipientStatus @default(pending)
+  receivedById String?
+  receivedAt   DateTime?
+  remarks      String?
+  note         String?
+  noteById     String?
+  noteAt       DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([documentId, officeId])
+  @@index([officeId])
+  @@index([status])
+  @@index([noteById])
+}
+
+// =====================================================
+// Form Drafts (Entry Recovery)
+// =====================================================
+
+model FormDraft {
+  id        String          @id @default(uuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formKey   String
+  payload   Json
+  status    FormDraftStatus @default(DRAFT)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([userId, formKey])
+  @@index([userId])
+  @@index([status])
+}
+
+// =====================================================
+// Cross-cutting
+// =====================================================
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  read      Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorId     String?
+  action      String
+  module      String
+  description String
+  targetId    String?
+  targetType  String?
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId])
+  @@index([module])
+  @@index([createdAt])
+}
+
+
+model SystemSetting {
+  id                        String   @id @default("default")
+  systemName                String   @default("CityDocs DMS")
+  organizationName          String   @default("")
+  organizationLogoUrl       String?
+  contactEmail              String?
+  contactPhone              String?
+  contactAddress            String?
+  language                  String   @default("en")
+  dateFormat                String   @default("MMM DD, YYYY")
+  timezone                  String   @default("Asia/Manila")
+
+  trackingPrefix            String   @default("DMS")
+  trackingYearFormat        String   @default("YYYY")
+  trackingNumberPadding     Int      @default(4)
+  defaultDocumentPriority   DocumentPriority @default(normal)
+  maxAttachmentSizeMb       Int      @default(25)
+  allowedAttachmentTypes    String[] @default(["pdf", "doc", "docx", "xls", "xlsx", "png", "jpg", "jpeg"])
+  documentRegistrationPrefs Json?
+
+  autoArchiveEnabled        Boolean  @default(true)
+  autoArchiveDays           Int      @default(7)
+  retentionPolicyDays       Int      @default(365)
+
+  smtpHost                  String?
+  smtpPort                  Int?     @default(587)
+  smtpSecure                Boolean  @default(false)
+  smtpUser                  String?
+  smtpPass                  String?
+  smtpFromEmail             String?
+  smtpFromName              String?
+  emailNotificationsEnabled Boolean  @default(true)
+
+  passwordMinLength         Int      @default(8)
+  passwordRequireUppercase  Boolean  @default(true)
+  passwordRequireLowercase  Boolean  @default(true)
+  passwordRequireNumber     Boolean  @default(true)
+  passwordRequireSymbol     Boolean  @default(false)
+  sessionTimeoutMinutes     Int      @default(480)
+  loginAttemptLimit         Int      @default(5)
+  loginLockoutMinutes       Int      @default(15)
+
+  updatedById               String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+}
+
+model UserNotificationPreference {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  incomingDocuments    Boolean  @default(true)
+  receiptAcknowledged  Boolean  @default(true)
+  recipientNotes       Boolean  @default(true)
+  overdueDocuments     Boolean  @default(true)
+  archivedDocuments    Boolean  @default(true)
+  soundEffects         Boolean  @default(true)
+  emailEnabled         Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model BackupRecord {
+  id          String   @id @default(uuid())
+  filename    String
+  path        String
+  sizeBytes   Int      @default(0)
+  status      String   @default("completed")
+  notes       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// =====================================================
+// Ticketing (ITSD service requests and equipment borrow slips)
+// =====================================================
+
+/// ICT Service Request Form. Flow: pending -> accepted -> assigned -> in_progress -> completed -> received (or rejected).
+model TicketServiceRequest {
+  id             String   @id @default(uuid())
+  ticketNo       String   @unique
+  status         String   @default("pending")
+  priority       String   @default("medium")
+
+  isrfNo         String?
+  office         String?
+  name           String?
+  contactNumber  String?
+  requestDate    String?
+  tagNumber      String?
+  requestDetails String?
+  withPowerCord  String?
+  level          String?
+  serviceType    String?
+  category       String?
+  equipment      String?
+
+  diagnosis        String?
+  action           String?
+  remarks          String?
+  resolved         Boolean @default(false)
+  partsReplacement Boolean @default(false)
+  partsSpecify     String?
+  underWarranty    Boolean @default(false)
+  disposal         Boolean @default(false)
+  others           Boolean @default(false)
+  techName         String?
+
+  sectionName      String?
+  assignedToUserId String?
+  assignedToName   String?
+
+  rejectReason String?
+  rejectedBy   String?
+
+  createdByUserId String?
+  acceptedAt      DateTime?
+  acceptedBy      String?
+  assignedAt      DateTime?
+  assignedBy      String?
+  startedAt       DateTime?
+  accomplishedAt  DateTime?
+  receivedAt      DateTime?
+  receivedBy      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Borrow request letter + Borrow Slip. Flow: pending -> accepted -> slip_submitted -> released -> returned -> client_signed -> completed (or rejected).
+model TicketBorrowRequest {
+  id                 String    @id @default(uuid())
+  refNo              String    @unique
+  status             String    @default("pending")
+
+  office             String
+  name               String
+  contactNumber      String?
+  equipmentRequested String
+  quantity           Int       @default(1)
+  activity           String
+  activityDate       DateTime? @db.Date
+  returnDate         DateTime? @db.Date
+  purpose            String?
+
+  equipmentTypes     String[]  @default([])
+  otherSpecify       String?
+  tagNumber          String?
+  serialNumber       String?
+  brand              String?
+  model              String?
+  parNumber          String?
+  parAssignedTo      String?
+  amount             String?
+  borrowedBy         String?
+  returnedBy         String?
+  returnedDate       String?
+  slipSubmittedAt    DateTime?
+
+  reviewedBy         String?
+  reviewedAt         DateTime?
+  rejectReason       String?
+  releasedBy         String?
+  releasedAt         DateTime?
+  returnedAt         DateTime?
+  clientSignedBy     String?
+  clientSignedAt     DateTime?
+  receivedBy         String?
+  completedAt        DateTime?
+
+  createdByUserId    String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([returnDate])
+  @@index([createdAt])
+}

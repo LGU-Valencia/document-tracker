@@ -1,0 +1,1310 @@
+/* Ticketing styles, scoped to .ticket-scope so they cannot affect the rest of CityDocs DMS.
+   Generated from the standalone ticketing app's index.css (custom properties are prefixed --tk-). */
+/* =====================================================================
+   ICT/ITSD Service Request Form  -  Facebook-style UI + print preview
+   ===================================================================== */
+.ticket-scope {
+  --tk-bg: #F0F2F5;
+  --tk-card: #FFFFFF;
+  --tk-blue: #1877F2;
+  --tk-blue-hover: #166FE5;
+  --tk-blue-soft: #E7F3FF;
+  --tk-green: #42B72A;
+  --tk-text: #050505;
+  --tk-text-2: #65676B;
+  --tk-line: #CED0D4;
+  --tk-line-soft: #E4E6EB;
+  --tk-hover: #F2F2F2;
+  --tk-btn-gray: #E4E6EB;
+  --tk-btn-gray-hover: #D8DADF;
+  --tk-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --tk-font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.ticket-scope * { box-sizing: border-box; }
+.ticket-scope { -webkit-text-size-adjust: 100%; }
+.ticket-scope {
+  margin: 0;
+  background: var(--tk-bg);
+  color: var(--tk-text);
+  font-family: var(--tk-font);
+  font-size: 15px;
+}
+
+/* ---------- buttons ---------- */
+.ticket-scope .btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tk-blue);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.ticket-scope .btn:hover:not(:disabled) { background: var(--tk-blue-hover); }
+.ticket-scope .btn.secondary { background: var(--tk-btn-gray); color: var(--tk-text); }
+.ticket-scope .btn.secondary:hover:not(:disabled) { background: var(--tk-btn-gray-hover); }
+.ticket-scope .btn:disabled { opacity: 0.6; cursor: default; }
+.ticket-scope .btn:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.ticket-scope .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px max(16px, calc((100% - 900px) / 2));
+  background: var(--tk-card);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  color: var(--tk-text-2);
+  font-size: 0.9rem;
+}
+.ticket-scope .toolbar > span { display: inline-flex; align-items: center; gap: 8px; }
+.ticket-scope .toolbar > span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tk-green); }
+.ticket-scope .toolbar > div { display: flex; gap: 8px; }
+
+/* ---------- shared form structure (screen form + printed paper) ---------- */
+.ticket-scope .box { margin-bottom: 16px; }
+.ticket-scope .cell { display: flex; flex-direction: column; }
+.ticket-scope .grow { flex: 1; }
+.ticket-scope .grow textarea { flex: 1; }
+.ticket-scope .head { display: grid; grid-template-columns: 200px 1fr; }
+.ticket-scope .head-seal { padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ticket-scope .head-seal img,
+.ticket-scope .seal-fallback { width: 110px; height: 110px; object-fit: contain; border-radius: 50%; }
+.ticket-scope .seal-fallback { border: 2px dashed #9aa4ad; }
+.ticket-scope .head-seal p { margin: 8px 0 0; font-weight: 600; font-size: 0.85rem; }
+.ticket-scope .head-seal em { font-weight: 400; }
+.ticket-scope .head-main { display: flex; flex-direction: column; }
+.ticket-scope .head-title { position: relative; padding: 8px 12px 14px; }
+.ticket-scope .head-title h1 { margin: 4px 0 0; text-align: center; }
+.ticket-scope .isrf { max-width: 220px; margin-left: auto; }
+.ticket-scope .row.two { display: grid; grid-template-columns: 1fr 1fr; }
+.ticket-scope .split { display: grid; grid-template-columns: 1fr 1fr; }
+.ticket-scope .stack { display: flex; flex-direction: column; }
+.ticket-scope .stack > .cell:last-child { border-bottom: 0; }
+.ticket-scope .form-ref { margin: 0 0 14px; font-size: 0.75rem; font-style: italic; color: var(--tk-text-2); }
+
+/* =====================================================================
+   SCREEN FORM  (.sheet)
+   ===================================================================== */
+.ticket-scope .sheet {
+  max-width: 900px;
+  margin: 16px auto 40px;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--tk-card);
+  box-shadow: var(--tk-shadow);
+}
+.ticket-scope .sheet .box { border: 1px solid var(--tk-line); border-radius: 8px; overflow: hidden; }
+.ticket-scope .sheet .head-seal { border-right: 1px solid var(--tk-line); }
+.ticket-scope .sheet .head-title { border-bottom: 1px solid var(--tk-line); }
+.ticket-scope .sheet .head-title h1 { font-size: 1.6rem; font-weight: 700; }
+.ticket-scope .sheet .isrf.cell { border-bottom: 0; padding-right: 0; }
+.ticket-scope .sheet .row.two { border-bottom: 1px solid var(--tk-line); }
+.ticket-scope .sheet .row.two:last-child { border-bottom: 0; }
+.ticket-scope .sheet .row.two .cell:first-child { border-right: 1px solid var(--tk-line-soft); }
+.ticket-scope .sheet .split > .stack:first-child { border-right: 1px solid var(--tk-line); }
+.ticket-scope .sheet .cell { padding: 8px 12px 10px; border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .sheet .cell label { margin-bottom: 4px; font-size: 0.8rem; font-weight: 600; color: var(--tk-text-2); }
+
+.ticket-scope .sheet input[type="text"],
+.ticket-scope .sheet input[type="tel"],
+.ticket-scope .sheet input[type="date"],
+.ticket-scope .sheet select,
+.ticket-scope .sheet textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--tk-text);
+  padding: 10px 12px;
+  border: 1px solid var(--tk-line);
+  border-radius: 6px;
+  background: var(--tk-card);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.ticket-scope .sheet textarea { min-height: 96px; resize: vertical; line-height: 1.4; }
+.ticket-scope .sheet select { cursor: pointer; }
+.ticket-scope .sheet input:hover,
+.ticket-scope .sheet select:hover,
+.ticket-scope .sheet textarea:hover { border-color: #b0b3b8; }
+.ticket-scope .sheet input:focus,
+.ticket-scope .sheet select:focus,
+.ticket-scope .sheet textarea:focus {
+  outline: none;
+  border-color: var(--tk-blue);
+  box-shadow: 0 0 0 2px var(--tk-blue-soft);
+}
+
+.ticket-scope .sheet .power {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--tk-line);
+  background: var(--tk-bg);
+}
+.ticket-scope .sheet .power fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ticket-scope .sheet .power legend { float: left; padding: 0; margin-right: 10px; font-size: 0.8rem; font-weight: 600; color: var(--tk-text-2); }
+.ticket-scope .sheet .power label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--tk-card);
+  box-shadow: var(--tk-shadow);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ticket-scope .sheet .power label:hover { background: var(--tk-hover); }
+.ticket-scope .sheet .power label:has(input:checked) { background: var(--tk-blue-soft); color: var(--tk-blue); }
+.ticket-scope .sheet .power input[type="radio"] { accent-color: var(--tk-blue); }
+
+.ticket-scope .submit-row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.ticket-scope .submit-btn { padding: 10px 24px; font-size: 1rem; }
+.ticket-scope .submit-ok { padding: 8px 12px; border-radius: 6px; background: #E6F4EA; color: #1B7F37; font-weight: 600; }
+.ticket-scope .submit-err { padding: 8px 12px; border-radius: 6px; background: #FFEBE8; color: #C62828; font-weight: 600; }
+
+/* =====================================================================
+   PRINT PREVIEW + PAPER  (.paper = the printed ICT Form A)
+   ===================================================================== */
+.ticket-scope .preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: rgba(36, 37, 38, 0.96);
+}
+.ticket-scope .preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px max(16px, calc((100% - 900px) / 2));
+  background: var(--tk-card);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.ticket-scope .preview-bar > div { display: flex; gap: 8px; }
+.ticket-scope .preview-scroll { flex: 1; overflow: auto; padding: 20px 12px 40px; }
+
+.ticket-scope .paper {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 150mm;
+  margin: 0 auto;
+  padding: 10mm;
+  background: #fff;
+  color: #000;
+  font-size: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+.ticket-scope .paper .form-ref { margin-bottom: 6px; font-size: 9px; }
+/* Faint, transparent Valencia City seal behind the printed form (Service Request + Borrow Slip) */
+.ticket-scope .paper { position: relative; isolation: isolate; }
+.ticket-scope .paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../assets/valencia-watermark.png') center 52% / 62% auto no-repeat;
+  opacity: 0.13;
+}
+.ticket-scope .paper.slip::before { background-size: 72% auto; }
+
+.ticket-scope .paper .box { border: 1.2px solid #1d2733; margin-bottom: 8px; border-radius: 0; break-inside: avoid; }
+.ticket-scope .paper .head-seal { border-right: 1.2px solid #1d2733; }
+.ticket-scope .paper .head-seal img { width: 96px; height: 96px; }
+.ticket-scope .paper .head-title { border-bottom: 1.2px solid #1d2733; }
+.ticket-scope .paper .head-title h1 { font-size: 1.45rem; font-weight: 700; }
+.ticket-scope .paper .isrf { max-width: 220px; }
+.ticket-scope .paper .row.two { border-bottom: 1.2px solid #1d2733; }
+.ticket-scope .paper .row.two:last-child { border-bottom: 0; }
+.ticket-scope .paper .row.two .cell:first-child { border-right: 1px solid #8a949e; }
+.ticket-scope .paper .split > .stack:first-child { border-right: 1.2px solid #1d2733; }
+.ticket-scope .paper .cell { padding: 4px 8px 6px; border-bottom: 1px solid #8a949e; }
+.ticket-scope .paper .isrf.cell,
+.ticket-scope .paper .isrf .cell { border-bottom: 0; }
+.ticket-scope .paper .cell label { font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #4a5864; margin-bottom: 2px; }
+.ticket-scope .paper .val { min-height: 1.6em; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ticket-scope .paper .split .stack > .cell:only-child { flex: 1; min-height: 70px; }
+.ticket-scope .paper .power { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 8px; border-top: 1.2px solid #1d2733; }
+.ticket-scope .paper .level { font-weight: 600; }
+.ticket-scope .paper .check { display: flex; align-items: center; gap: 6px; padding: 3px 8px; }
+.ticket-scope .paper .power .check { padding: 0; }
+.ticket-scope .paper .cb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border: 1.3px solid #000;
+  background: #fff;
+}
+.ticket-scope .paper .cb.on::after { content: ''; position: absolute; inset: 2px; background: #000; }
+.ticket-scope .paper .bar { margin: 0; padding: 6px; text-align: center; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: #eef1f5; border-bottom: 1.2px solid #1d2733; }
+.ticket-scope .paper .personnel-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.ticket-scope .paper .remarks { border-right: 1.2px solid #1d2733; padding-bottom: 6px; }
+.ticket-scope .paper .personnel h3 { margin: 0; padding: 5px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: #f6f7f9; border-bottom: 1px solid #8a949e; }
+.ticket-scope .paper .signoff-part:first-child { border-bottom: 1.2px solid #1d2733; }
+.ticket-scope .paper .signoff .cell { min-height: 44px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 680px) {
+  .ticket-scope { font-size: 16px; }
+  .ticket-scope .toolbar > div { width: 100%; }
+  .ticket-scope .toolbar .btn { flex: 1; }
+  .ticket-scope .head,
+.ticket-scope .split,
+.ticket-scope .row.two,
+.ticket-scope .paper .personnel-grid { grid-template-columns: 1fr; }
+  .ticket-scope .isrf { max-width: none; }
+  .ticket-scope .sheet { margin: 8px 0 24px; padding: 14px; border-radius: 0; }
+  .ticket-scope .sheet .head-seal,
+.ticket-scope .sheet .split > .stack:first-child,
+.ticket-scope .sheet .row.two .cell:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--tk-line);
+  }
+  .ticket-scope .sheet .head-title h1 { font-size: 1.25rem; }
+  .ticket-scope .sheet input[type="text"],
+.ticket-scope .sheet input[type="tel"],
+.ticket-scope .sheet input[type="date"],
+.ticket-scope .sheet select,
+.ticket-scope .sheet textarea { font-size: 16px; }
+  .ticket-scope .sheet .power { flex-direction: column; align-items: flex-start; }
+  .ticket-scope .submit-row { justify-content: stretch; }
+  .ticket-scope .submit-btn { width: 100%; }
+  .ticket-scope .paper { padding: 6mm; }
+}
+
+/* ---------- printing ---------- */
+@page { size: A4; margin: 8mm; }
+@media print {
+  .ticket-scope * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ticket-scope,
+.ticket-scope { background: #fff; }
+  .ticket-scope { font-size: 11px; }
+  .ticket-scope .no-print { display: none !important; }
+
+  /* print preview open: print only the paper */
+  .ticket-scope .preview-overlay { position: static; display: block; background: none; }
+  .ticket-scope .preview-scroll { overflow: visible; padding: 0; }
+  .ticket-scope .paper { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; font-size: 11px; }
+
+  /* Ctrl+P straight from the form (no preview) */
+  .ticket-scope .sheet { margin: 0; padding: 0; max-width: none; box-shadow: none; border-radius: 0; }
+  .ticket-scope .sheet .box { border-radius: 0; break-inside: avoid; margin-bottom: 8px; }
+  .ticket-scope .sheet input,
+.ticket-scope .sheet textarea,
+.ticket-scope .sheet select { border-color: transparent; background: transparent; appearance: none; }
+  .ticket-scope .sheet textarea { resize: none; min-height: 60px; }
+}
+
+/* =====================================================================
+   PAGE TABS  (Service Request Form / Borrow Slip)
+   ===================================================================== */
+.ticket-scope .form-picker { background: var(--tk-card); border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .form-picker > div { display: flex; align-items: center; gap: 12px; max-width: 900px; margin: 0 auto; padding: 10px 16px; }
+.ticket-scope .form-picker label { color: var(--tk-text-2); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.ticket-scope .form-picker select {
+  font: inherit;
+  font-weight: 600;
+  min-width: 240px;
+  padding: 8px 12px;
+  border: 1px solid var(--tk-line);
+  border-radius: 6px;
+  background: var(--tk-card);
+  color: var(--tk-text);
+  cursor: pointer;
+}
+.ticket-scope .form-picker select:hover { background: var(--tk-hover); }
+.ticket-scope .form-picker select:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; }
+
+/* =====================================================================
+   BORROW SLIP  -  screen form (.slip-sheet)
+   ===================================================================== */
+.ticket-scope .slip-sheet .bar {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--tk-bg);
+  border-bottom: 1px solid var(--tk-line);
+  color: var(--tk-text-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ticket-scope .slip-sheet .head-seal.slip-logos .logos { display: flex; gap: 8px; align-items: center; justify-content: center; }
+.ticket-scope .slip-sheet .head-seal.slip-logos img { width: 76px; height: 76px; }
+.ticket-scope .slip-sheet .head-main > .row { border-bottom: 1px solid var(--tk-line); }
+.ticket-scope .slip-sheet .head-main > .row:last-child { border-bottom: 0; }
+.ticket-scope .slip-sheet .head-main > .row > .cell { border-bottom: 0; }
+.ticket-scope .slip-sheet .head-main > .row.two > .cell { border-bottom: 0; }
+.ticket-scope .slip-sheet .head-title { padding: 14px 12px; }
+.ticket-scope .slip-sheet .head-title h1 { margin: 0; letter-spacing: 0.04em; }
+.ticket-scope .slip-sheet .box > .cell:last-child { border-bottom: 0; }
+.ticket-scope .slip-sheet .power { border-top: 0; border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .slip-sheet .power input[type="checkbox"] { accent-color: var(--tk-blue); }
+.ticket-scope .slip-sheet input:disabled { background: var(--tk-bg); color: var(--tk-text-2); cursor: not-allowed; }
+.ticket-scope .slip-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.ticket-scope .slip-sheet .slip-grid > .cell { border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .slip-sheet .slip-grid > .cell:nth-child(odd) { border-right: 1px solid var(--tk-line-soft); }
+.ticket-scope .slip-sheet .slip-grid > .cell.span2 { grid-column: 1 / -1; border-right: 0; }
+.ticket-scope .slip-sheet .slip-grid > .cell:last-child { border-bottom: 0; }
+.ticket-scope .slip-sheet .approver { display: flex; flex-direction: column; gap: 2px; padding: 12px; }
+.ticket-scope .slip-sheet .approver strong { font-size: 1rem; }
+.ticket-scope .slip-sheet .approver span { color: var(--tk-text-2); font-weight: 600; }
+.ticket-scope .slip-sheet .approver small { margin-top: 4px; color: var(--tk-text-2); }
+
+/* =====================================================================
+   BORROW SLIP  -  printed paper (.paper.slip)
+   ===================================================================== */
+.ticket-scope .paper.slip { width: 148mm; min-height: 210mm; padding: 9mm 9mm 8mm; page: borrow-slip; font-size: 12px; }
+.ticket-scope .slip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ticket-scope .slip-head img { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; }
+.ticket-scope .slip-title { flex: 1; text-align: center; }
+.ticket-scope .slip-title p { margin: 0; font-size: 13px; font-weight: 700; }
+.ticket-scope .slip-title h1 { margin: 2px 0 0; font-size: 22px; letter-spacing: 0.03em; }
+.ticket-scope .slip-line { display: flex; align-items: flex-end; gap: 8px; margin: 4px 0; }
+.ticket-scope .paper.slip > .slip-line > b,
+.ticket-scope .slip-activity .slip-line > b { min-width: 58px; }
+.ticket-scope .slip-line > b { flex: 0 0 auto; font-weight: 700; }
+.ticket-scope .slip-line > span { flex: 1; min-height: 1.6em; padding: 0 4px; border-bottom: 1px solid #000; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ticket-scope .slip-line.ghost { visibility: hidden; }
+.ticket-scope .slip-bar { margin: 8px 0 5px; padding: 4px 0; background: #14181d; color: #fff; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.03em; }
+.ticket-scope .slip-types { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 5px 14px; padding: 0 4px; }
+.ticket-scope .paper.slip .check { padding: 0; }
+.ticket-scope .slip-other { flex: 1; min-width: 0; min-height: 1.4em; border-bottom: 1px solid #000; padding: 0 3px; font-weight: 500; overflow-wrap: anywhere; }
+.ticket-scope .slip-table { width: 100%; border-collapse: collapse; border: 1px solid #000; }
+.ticket-scope .slip-table th,
+.ticket-scope .slip-table td { padding: 3px 7px; border: 1px solid #000; text-align: left; vertical-align: top; }
+.ticket-scope .slip-table th { width: 36%; font-weight: 700; }
+.ticket-scope .slip-table td { height: 1.7em; font-weight: 500; overflow-wrap: anywhere; }
+.ticket-scope .slip-activity { margin-top: 8px; }
+.ticket-scope .slip-approval { display: flex; flex-direction: column; min-height: 64px; margin-top: 10px; }
+.ticket-scope .slip-approval > b { font-weight: 700; }
+.ticket-scope .slip-sign { margin: 22px 6px 0 auto; text-align: center; }
+.ticket-scope .slip-sign .name { display: block; font-weight: 700; text-decoration: underline; }
+.ticket-scope .slip-sign small { display: block; font-size: 10px; font-weight: 700; }
+.ticket-scope .slip-foot { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 1px solid #000; break-inside: avoid; }
+.ticket-scope .slip-foot > div { display: flex; flex-direction: column; padding: 6px 8px 8px; }
+.ticket-scope .slip-foot > div + div { border-left: 1px solid #000; }
+.ticket-scope .slip-foot b { font-weight: 700; }
+.ticket-scope .slip-signspace { min-height: 26px; }
+.ticket-scope .slip-printed { min-height: 1.5em; border-bottom: 1px solid #000; text-align: center; font-weight: 500; overflow-wrap: anywhere; }
+.ticket-scope .slip-caption { margin-bottom: 4px; text-align: center; font-size: 10px; font-weight: 700; }
+
+@media (max-width: 680px) {
+  .ticket-scope .form-picker > div { padding: 10px 8px; }
+  .ticket-scope .form-picker select { flex: 1; min-width: 0; }
+  .ticket-scope .slip-grid { grid-template-columns: 1fr; }
+  .ticket-scope .slip-sheet .slip-grid > .cell:nth-child(odd) { border-right: 0; }
+  .ticket-scope .slip-sheet .head-seal.slip-logos img { width: 64px; height: 64px; }
+  .ticket-scope .paper.slip { padding: 6mm; }
+}
+
+/* A5 portrait when the Borrow Slip is printed from its preview */
+@page borrow-slip { size: A5 portrait; margin: 8mm; }
+@media print {
+  .ticket-scope .paper.slip { width: auto; min-height: 0; padding: 0; font-size: 11px; }
+}
+
+/* =====================================================================
+   FORM PICKER (dropdown), STEPS, TRACK, ADMIN
+   ===================================================================== */
+.ticket-scope .picker-links { margin-left: auto; display: flex; gap: 4px; }
+.ticket-scope .picker-links a {
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--tk-text-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.ticket-scope .picker-links a:hover { background: var(--tk-hover); }
+.ticket-scope .picker-links a.active { color: var(--tk-blue); background: var(--tk-blue-soft); }
+
+.ticket-scope .steps { background: var(--tk-bg); }
+.ticket-scope .steps > div { display: flex; gap: 8px; max-width: 900px; margin: 0 auto; padding: 12px 16px 0; }
+.ticket-scope .steps button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  border: 1px solid var(--tk-line);
+  border-radius: 999px;
+  background: var(--tk-card);
+  color: var(--tk-text-2);
+  cursor: pointer;
+}
+.ticket-scope .steps button:hover { background: var(--tk-hover); }
+.ticket-scope .steps button.active { background: var(--tk-blue); border-color: var(--tk-blue); color: #fff; }
+.ticket-scope .ref-row { display: flex; align-items: flex-end; gap: 12px; padding-right: 12px; }
+.ticket-scope .ref-row .cell { flex: 1; border-bottom: 0 !important; }
+.ticket-scope .ref-row .btn { margin-bottom: 10px; white-space: nowrap; }
+
+.ticket-scope .admin-wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.ticket-scope .admin-wrap.narrow { max-width: 640px; }
+.ticket-scope .admin-wrap h1 { margin: 0 0 6px; font-size: 1.4rem; }
+.ticket-scope .admin-card {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--tk-shadow);
+}
+.ticket-scope .admin-card > header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.ticket-scope .admin-card > header small { margin-left: auto; color: var(--tk-text-2); }
+.ticket-scope .admin-card label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 0.8rem; font-weight: 600; color: var(--tk-text-2); }
+.ticket-scope .admin-card.login { display: flex; flex-direction: column; }
+.ticket-scope .admin-wrap input[type="text"],
+.ticket-scope .admin-wrap input[type="password"],
+.ticket-scope .admin-wrap input[type="search"],
+.ticket-scope .admin-wrap select,
+.ticket-scope .admin-wrap textarea,
+.ticket-scope .portal input[type="text"],
+.ticket-scope .portal input[type="password"],
+.ticket-scope .portal input[type="search"],
+.ticket-scope .portal select,
+.ticket-scope .portal textarea,
+.ticket-scope .portal-login input[type="text"],
+.ticket-scope .portal-login input[type="password"] {
+  font: inherit;
+  font-weight: 400;
+  color: var(--tk-text);
+  padding: 8px 10px;
+  border: 1px solid var(--tk-line);
+  border-radius: 6px;
+  background: var(--tk-card);
+}
+.ticket-scope .admin-wrap textarea,
+.ticket-scope .portal textarea { min-height: 64px; resize: vertical; }
+.ticket-scope .admin-wrap input:focus,
+.ticket-scope .admin-wrap select:focus,
+.ticket-scope .admin-wrap textarea:focus,
+.ticket-scope .portal input:focus,
+.ticket-scope .portal select:focus,
+.ticket-scope .portal textarea:focus,
+.ticket-scope .portal-login input:focus { outline: none; border-color: var(--tk-blue); box-shadow: 0 0 0 2px var(--tk-blue-soft); }
+
+.ticket-scope .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ticket-scope .banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: #FFF4D6; color: #6b4e00; font-size: 0.9rem; }
+.ticket-scope .banner.bad { background: #FDE8E8; color: #9b1c1c; }
+.ticket-scope .hint { color: var(--tk-text-2); font-size: 0.88rem; margin: 6px 0; }
+.ticket-scope .empty { color: var(--tk-text-2); text-align: center; padding: 24px 0; }
+.ticket-scope .ref-big { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; margin: 4px 0 8px; color: var(--tk-blue); user-select: all; }
+
+.ticket-scope .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ticket-scope .panel-tools { display: flex; gap: 8px; }
+.ticket-scope .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-scope .chip {
+  font: inherit; font-size: 0.82rem; font-weight: 600;
+  padding: 5px 12px; border: 1px solid var(--tk-line); border-radius: 999px;
+  background: var(--tk-card); color: var(--tk-text-2); cursor: pointer;
+}
+.ticket-scope .chip b { margin-left: 4px; color: var(--tk-text); }
+.ticket-scope .chip:hover { background: var(--tk-hover); }
+.ticket-scope .chip.on { background: var(--tk-blue); border-color: var(--tk-blue); color: #fff; }
+.ticket-scope .chip.on b { color: #fff; }
+
+.ticket-scope .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; margin-bottom: 8px; }
+.ticket-scope .field span { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tk-text-2); }
+.ticket-scope .field p { margin: 2px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ticket-scope .slip-box { margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: var(--tk-bg); }
+.ticket-scope .trail { margin: 8px 0; padding-left: 18px; color: var(--tk-text-2); font-size: 0.86rem; }
+.ticket-scope .trail .bad { color: #b42318; font-weight: 600; }
+.ticket-scope .admin-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--tk-line-soft); }
+.ticket-scope .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ticket-scope .inline-form input[type="text"] { min-width: 240px; }
+.ticket-scope .complete-form { display: flex; flex-direction: column; width: 100%; }
+.ticket-scope .complete-form .check { flex-direction: row; align-items: center; gap: 8px; }
+.ticket-scope .btn.danger { background: #D93025; }
+.ticket-scope .btn.danger:hover:not(:disabled) { background: #B3261E; }
+
+.ticket-scope .user-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 14px; align-items: end; }
+.ticket-scope .user-form .btn { margin-bottom: 10px; }
+.ticket-scope .table-wrap { overflow-x: auto; }
+.ticket-scope .users-table { width: 100%; border-collapse: collapse; background: var(--tk-card); border: 1px solid var(--tk-line); border-radius: 8px; }
+.ticket-scope .users-table th,
+.ticket-scope .users-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--tk-line-soft); font-size: 0.9rem; }
+.ticket-scope .users-table tr.off td { color: var(--tk-text-2); }
+
+.ticket-scope .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #E4E6EB; color: #3a3b3c; }
+.ticket-scope .badge-pending { background: #FFF1CC; color: #7a5800; }
+.ticket-scope .badge-accepted,
+.ticket-scope .badge-assigned,
+.ticket-scope .badge-slip_submitted { background: var(--tk-blue-soft); color: #0b57c4; }
+.ticket-scope .badge-in_progress,
+.ticket-scope .badge-released { background: #EDE7FF; color: #5b32b4; }
+.ticket-scope .badge-completed,
+.ticket-scope .badge-returned,
+.ticket-scope .badge-client_signed,
+.ticket-scope .badge-received { background: #DDF5D7; color: #1f6a10; }
+.ticket-scope .badge-rejected { background: #FDE8E8; color: #b42318; }
+
+.ticket-scope .timeline { list-style: none; margin: 12px 0; padding: 0; }
+.ticket-scope .timeline li { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 0; color: var(--tk-text-2); }
+.ticket-scope .timeline li:not(:last-child)::after { content: ''; position: absolute; left: 10px; top: 28px; bottom: -6px; width: 2px; background: var(--tk-line); }
+.ticket-scope .timeline .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--tk-line); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #fff; background: var(--tk-card); z-index: 1; }
+.ticket-scope .timeline li.done { color: var(--tk-text); }
+.ticket-scope .timeline li.done .dot { background: var(--tk-green); border-color: var(--tk-green); }
+.ticket-scope .timeline li.done:not(:last-child)::after { background: var(--tk-green); }
+.ticket-scope .timeline li.current { color: var(--tk-blue); font-weight: 600; }
+.ticket-scope .timeline li.current .dot { border-color: var(--tk-blue); }
+.ticket-scope .timeline small { margin-left: auto; color: var(--tk-text-2); font-weight: 400; }
+
+@media (max-width: 640px) {
+  .ticket-scope .picker-links { margin-left: 0; width: 100%; }
+  .ticket-scope .form-picker > div { flex-wrap: wrap; }
+  .ticket-scope .ref-row { flex-direction: column; align-items: stretch; padding: 0 12px 10px; }
+  .ticket-scope .inline-form input[type="text"] { min-width: 0; flex: 1; }
+}
+@media print { .ticket-scope .steps,
+.ticket-scope .form-picker { display: none !important; } }
+
+/* =====================================================================
+   STAFF PORTAL (General Administrator, Section Supervisor, IT Technician)
+   Layout follows the Figma "Client Portal": navy sidebar, white top bar, card sections.
+   ===================================================================== */
+.ticket-scope .portal,
+.ticket-scope .portal-login {
+  --tk-blue: #1F4F86;
+  --tk-blue-hover: #173E69;
+  --tk-blue-soft: #E4EDF8;
+  --tk-navy: #14365C;
+  --tk-navy-2: #2B5A8E;
+  --tk-bg: #F2F4F8;
+  --tk-line: #D9DFE8;
+  --tk-line-soft: #E8ECF2;
+  --tk-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+.ticket-scope .portal { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; background: var(--tk-bg); }
+.ticket-scope .portal-side { background: var(--tk-navy); color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.ticket-scope .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.ticket-scope .brand img,
+.ticket-scope .login-brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #fff; flex: none; }
+.ticket-scope .brand b { display: block; font-size: 0.78rem; letter-spacing: 0.06em; }
+.ticket-scope .brand small { display: block; font-size: 0.62rem; letter-spacing: 0.06em; opacity: 0.7; }
+.ticket-scope .portal-side nav { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; }
+.ticket-scope .portal-side nav button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  font: inherit; font-size: 0.88rem; text-align: left;
+  padding: 10px 12px; border: 0; border-radius: 8px;
+  background: none; color: rgba(255, 255, 255, 0.82); cursor: pointer;
+}
+.ticket-scope .portal-side nav button:hover { background: rgba(255, 255, 255, 0.08); }
+.ticket-scope .portal-side nav button.active { background: var(--tk-navy-2); color: #fff; font-weight: 600; }
+.ticket-scope .portal-side nav button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.ticket-scope .nav-icon { flex: none; }
+.ticket-scope .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 16px; font-size: 0.74rem; line-height: 1.4; color: rgba(255, 255, 255, 0.7); }
+.ticket-scope .side-foot b { color: #fff; font-size: 0.8rem; }
+.ticket-scope .side-foot a { margin-top: 6px; color: #fff; }
+
+.ticket-scope .portal-main { min-width: 0; display: flex; flex-direction: column; }
+.ticket-scope .portal-top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--tk-line-soft);
+}
+.ticket-scope .top-title { margin-right: auto; min-width: 0; }
+.ticket-scope .top-title b { font-size: 0.92rem; }
+.ticket-scope .top-title small,
+.ticket-scope .who small { display: block; color: var(--tk-text-2); font-size: 0.72rem; }
+.ticket-scope .online { background: #DFF5E3; color: #1D7A33; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.ticket-scope .online::before { content: '\25CF  '; font-size: 0.6rem; }
+.ticket-scope .online.off { background: #FDE8E8; color: #B42318; }
+.ticket-scope .who { display: flex; align-items: center; gap: 10px; }
+.ticket-scope .who b { display: block; font-size: 0.84rem; }
+.ticket-scope .avatar { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--tk-blue-soft); color: var(--tk-blue); font-weight: 700; font-size: 0.8rem; }
+
+.ticket-scope .portal-body { width: 100%; max-width: 1100px; padding: 24px; }
+.ticket-scope .portal-body h1 { margin: 0; font-size: 1.3rem; }
+.ticket-scope .sub { margin: 4px 0 18px; color: var(--tk-text-2); font-size: 0.86rem; }
+.ticket-scope .portal .admin-card { padding: 18px 20px; border-radius: 10px; border-color: var(--tk-line-soft); }
+.ticket-scope .portal .chip { font-size: 0.8rem; }
+.ticket-scope .portal .users-table { border-radius: 10px; border-color: var(--tk-line-soft); }
+
+.ticket-scope .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.ticket-scope .stat-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  font: inherit; padding: 16px; border: 1px solid var(--tk-line-soft); border-radius: 10px;
+  background: #fff; box-shadow: var(--tk-shadow); cursor: pointer;
+}
+.ticket-scope .stat-card:hover { border-color: var(--tk-navy-2); }
+.ticket-scope .stat-card strong { font-size: 1.9rem; line-height: 1; color: var(--tk-navy); }
+.ticket-scope .stat-card span { color: var(--tk-text-2); font-size: 0.84rem; }
+
+.ticket-scope .portal-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--tk-bg); }
+.ticket-scope .portal-login .admin-card.login { width: 100%; max-width: 400px; padding: 26px; }
+.ticket-scope .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .login-brand b { display: block; font-size: 0.8rem; letter-spacing: 0.06em; color: var(--tk-navy); }
+.ticket-scope .login-brand small { display: block; font-size: 0.64rem; letter-spacing: 0.06em; color: var(--tk-text-2); }
+.ticket-scope .back-link { margin-top: 14px; text-align: center; font-size: 0.85rem; color: var(--tk-text-2); }
+
+@media (max-width: 820px) {
+  .ticket-scope .portal { grid-template-columns: 1fr; }
+  .ticket-scope .portal-side { position: static; height: auto; }
+  .ticket-scope .brand { padding: 10px 14px; }
+  .ticket-scope .portal-side nav { flex-direction: row; overflow-x: auto; padding: 8px 10px; }
+  .ticket-scope .portal-side nav button { width: auto; white-space: nowrap; }
+  .ticket-scope .side-foot { display: none; }
+  .ticket-scope .portal-top { flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; position: static; }
+  .ticket-scope .top-title { flex-basis: 100%; }
+  .ticket-scope .top-title small { display: none; }
+  .ticket-scope .who { margin-right: auto; }
+  .ticket-scope .portal-body { padding: 16px 14px; }
+}
+
+.ticket-scope .portal-login {
+  background:
+    linear-gradient(rgba(20, 54, 92, 0.55), rgba(20, 54, 92, 0.55)),
+    url('/musuan.jpg') center / cover no-repeat;
+}
+
+.ticket-scope .portal-login .admin-card.login {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+.ticket-scope .portal-login .login-brand { border-bottom-color: rgba(255, 255, 255, 0.3); }
+.ticket-scope .portal-login .login-brand b,
+.ticket-scope .portal-login .login-brand small,
+.ticket-scope .portal-login .admin-card.login h1,
+.ticket-scope .portal-login .admin-card.login label,
+.ticket-scope .portal-login .admin-card.login .hint,
+.ticket-scope .portal-login .back-link { color: #fff; }
+.ticket-scope .portal-login .admin-card.login input[type="text"],
+.ticket-scope .portal-login .admin-card.login input[type="password"] {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: transparent;
+}
+/* =====================================================================
+   Logo loader / splash screen
+   ===================================================================== */
+.ticket-scope .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 42%, #ffffff 0%, #f3f5fb 55%, #e6eaf5 100%);
+  transition: opacity 0.5s ease, visibility 0.5s ease, transform 0.5s ease;
+}
+.ticket-scope .splash.leaving { opacity: 0; visibility: hidden; transform: scale(1.03); pointer-events: none; }
+
+.ticket-scope .logo-loader {
+  --tk-ll-navy: #1f2a78;
+  --tk-ll-gold: #f2c200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-family: var(--tk-font);
+  animation: ll-fade-in 0.6s ease both;
+}
+.ticket-scope .logo-loader.compact { padding: 28px 0; }
+
+.ticket-scope .ll-stage { position: relative; display: grid; place-items: center; }
+
+.ticket-scope .ll-glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 194, 0, 0.35) 0%, rgba(242, 194, 0, 0) 68%);
+  animation: ll-breathe 2.4s ease-in-out infinite;
+}
+
+.ticket-scope .ll-ring { position: absolute; inset: -9%; width: 118%; height: 118%; transform: rotate(-90deg); animation: ll-spin 1.6s linear infinite; }
+.ticket-scope .ll-ring-rev { inset: -5%; width: 110%; height: 110%; animation: ll-spin-rev 2.4s linear infinite; }
+.ticket-scope .ll-ring circle { fill: none; stroke-linecap: round; }
+.ticket-scope .ll-track { stroke: rgba(31, 42, 120, 0.1); stroke-width: 1.4; }
+.ticket-scope .ll-arc { stroke: var(--tk-ll-navy); stroke-width: 2.4; stroke-dasharray: 28 72; }
+.ticket-scope .ll-arc2 { stroke: var(--tk-ll-gold); stroke-width: 1.6; stroke-dasharray: 14 86; }
+
+.ticket-scope .ll-logo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(31, 42, 120, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  animation: ll-float 2.4s ease-in-out infinite;
+}
+.ticket-scope .ll-logo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); display: block; user-select: none; }
+.ticket-scope .ll-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: ll-shine 2.4s ease-in-out infinite;
+}
+
+.ticket-scope .ll-title { margin-top: 30px; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tk-ll-navy); }
+.ticket-scope .ll-sub { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
+.ticket-scope .ll-bar { margin-top: 18px; width: 160px; height: 3px; border-radius: 3px; background: rgba(31, 42, 120, 0.12); overflow: hidden; }
+.ticket-scope .ll-bar span { display: block; height: 100%; width: 40%; border-radius: 3px; background: linear-gradient(90deg, var(--tk-ll-navy), var(--tk-ll-gold)); animation: ll-bar 1.3s ease-in-out infinite; }
+.ticket-scope .ll-label { margin-top: 12px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; color: #6b7280; }
+.ticket-scope .compact .ll-label { margin-top: 22px; }
+.ticket-scope .ll-dots::after { content: ''; animation: ll-dots 1.4s steps(4, end) infinite; }
+
+@keyframes ll-spin { to { transform: rotate(270deg); } }
+@keyframes ll-spin-rev { from { transform: rotate(-90deg); } to { transform: rotate(-450deg); } }
+@keyframes ll-breathe { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes ll-float { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes ll-shine { 0%, 15% { transform: translateX(-120%); } 55%, 100% { transform: translateX(120%); } }
+@keyframes ll-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+@keyframes ll-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+@keyframes ll-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-scope .ll-ring,
+.ticket-scope .ll-glow,
+.ticket-scope .ll-logo,
+.ticket-scope .ll-shine { animation: none; }
+  .ticket-scope .ll-bar span { animation-duration: 2.6s; }
+}
+@media print { .ticket-scope .splash { display: none !important; } }
+
+/* Busy overlay (page changes, searching, submitting) */
+.ticket-scope .busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(243, 245, 251, 0.82);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: ll-fade-in 0.2s ease both;
+}
+@media print { .ticket-scope .busy-overlay { display: none !important; } }
+
+/* Floating telephone (public forms only) - icon only, taps open the dialer */
+.ticket-scope .phone-contact {
+  position: fixed;
+  right: 12px;
+  bottom: 16px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tk-blue);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.ticket-scope .phone-contact svg { width: 22px; height: 22px; animation: pc-ring 2.6s ease-in-out infinite; }
+.ticket-scope .phone-contact:hover { background: var(--tk-blue-hover); transform: scale(1.06); }
+.ticket-scope .phone-contact:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 3px; }
+@keyframes pc-ring {
+  0%, 60%, 100% { transform: rotate(0); }
+  66% { transform: rotate(-14deg); }
+  72% { transform: rotate(14deg); }
+  78% { transform: rotate(-10deg); }
+  84% { transform: rotate(10deg); }
+}
+@media (max-width: 680px) {
+  .ticket-scope .phone-contact { width: 38px; height: 38px; right: 8px; bottom: 10px; opacity: 0.92; }
+  .ticket-scope .phone-contact svg { width: 19px; height: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .ticket-scope .phone-contact svg { animation: none; } }
+@media print { .ticket-scope .phone-contact { display: none !important; } }
+
+@media (max-width: 480px) { .ticket-scope .ll-title { font-size: 0.95rem; letter-spacing: 0.1em; padding: 0 16px; } }
+
+/* =====================================================================
+   Admin portal v2 - dashboard look (cards with icons, light sidebar)
+   ===================================================================== */
+.ticket-scope .portal { grid-template-columns: 248px minmax(0, 1fr); }
+.ticket-scope .portal-side { background: #fff; color: var(--tk-text); border-right: 1px solid var(--tk-line-soft); overflow-y: auto; }
+.ticket-scope .brand { padding: 14px 16px; border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .brand b { font-size: 0.95rem; letter-spacing: 0; color: var(--tk-text); }
+.ticket-scope .brand small { font-size: 0.74rem; letter-spacing: 0; opacity: 1; color: var(--tk-text-2); }
+.ticket-scope .portal-side nav { padding: 6px 12px 12px; gap: 0; }
+.ticket-scope .nav-group { display: flex; flex-direction: column; gap: 2px; }
+.ticket-scope .nav-label { margin: 16px 8px 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tk-text-2); }
+.ticket-scope .portal-side nav button { position: relative; color: var(--tk-text-2); font-size: 0.9rem; padding: 9px 12px; }
+.ticket-scope .portal-side nav button:hover { background: var(--tk-hover); color: var(--tk-text); }
+.ticket-scope .portal-side nav button.active { background: var(--tk-blue-soft); color: var(--tk-blue); font-weight: 600; }
+.ticket-scope .portal-side nav button.active::before { content: ''; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--tk-blue); }
+.ticket-scope .portal-side nav button:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 1px; }
+
+.ticket-scope .side-foot { margin-top: auto; padding: 12px; border-top: 1px solid var(--tk-line-soft); color: var(--tk-text-2); gap: 0; }
+.ticket-scope .side-foot .side-user { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--tk-line-soft); border-radius: 10px; background: #fff; }
+.ticket-scope .side-foot .side-user b { color: var(--tk-text); font-size: 0.9rem; }
+.ticket-scope .side-foot .side-user small { font-size: 0.72rem; color: var(--tk-text-2); }
+.ticket-scope .role-chip { padding: 2px 8px; border-radius: 6px; background: var(--tk-blue-soft); color: var(--tk-blue); border: 1px solid var(--tk-line); font-size: 0.72rem; font-weight: 600; }
+.ticket-scope .side-signout {
+  margin-top: 8px; width: 100%; display: flex; align-items: center; gap: 8px;
+  font: inherit; font-size: 0.86rem; color: var(--tk-text); background: #fff; cursor: pointer;
+  padding: 8px 12px; border: 1px solid var(--tk-line); border-radius: 8px;
+}
+.ticket-scope .side-signout:hover { background: var(--tk-hover); }
+.ticket-scope .side-foot a { display: inline-block; margin-top: 10px; color: var(--tk-blue); font-size: 0.78rem; text-align: center; }
+
+.ticket-scope .portal-top { padding: 12px 32px; }
+.ticket-scope .top-logout { display: none; }
+.ticket-scope .portal-body { max-width: 1280px; padding: 28px 32px 44px; }
+.ticket-scope .portal-body h1 { font-size: 1.6rem; }
+.ticket-scope .sub { margin: 4px 0 24px; font-size: 0.92rem; }
+
+.ticket-scope .stat-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.ticket-scope .stat-card { gap: 6px; padding: 18px 20px 16px; border-radius: 12px; min-height: 116px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.ticket-scope .stat-card:hover { border-color: var(--tk-blue); box-shadow: 0 4px 14px rgba(20, 54, 92, 0.1); transform: translateY(-1px); }
+.ticket-scope .stat-card:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; }
+.ticket-scope .sc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ticket-scope .stat-card .sc-label { max-width: 72%; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tk-text-2); line-height: 1.35; }
+.ticket-scope .stat-card .sc-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--tk-blue-soft); color: var(--tk-blue); flex: none; }
+.ticket-scope .stat-card strong { margin-top: 2px; font-size: 2rem; }
+.ticket-scope .stat-card small { font-size: 0.78rem; color: var(--tk-text-2); }
+
+.ticket-scope .ov-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.ticket-scope .panel-card { min-width: 0; padding: 18px 20px; background: #fff; border: 1px solid var(--tk-line-soft); border-radius: 12px; box-shadow: var(--tk-shadow); }
+.ticket-scope .panel-card h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.ticket-scope .pc-sub { margin: 2px 0 14px; font-size: 0.78rem; color: var(--tk-text-2); }
+.ticket-scope .new-badge { padding: 2px 8px; border-radius: 6px; background: var(--tk-navy); color: #fff; font-size: 0.68rem; font-weight: 600; }
+.ticket-scope .chart-svg { display: block; width: 100%; height: auto; }
+.ticket-scope .chart-svg text { fill: var(--tk-text-2); font-size: 11px; }
+.ticket-scope .chart-svg .grid-line { stroke: var(--tk-line-soft); stroke-dasharray: 3 4; }
+.ticket-scope .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 0.78rem; color: var(--tk-text-2); }
+.ticket-scope .chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+.ticket-scope .attn-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ticket-scope .attn-item {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+  font: inherit; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--tk-line-soft); cursor: pointer;
+}
+.ticket-scope .attn-list li:first-child .attn-item { border-top: 0; }
+.ticket-scope .attn-item:hover .attn-main b { color: var(--tk-blue); }
+.ticket-scope .attn-tag { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--tk-blue-soft); color: var(--tk-blue); font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+.ticket-scope .attn-main { flex: 1; min-width: 0; }
+.ticket-scope .attn-main b { display: block; font-size: 0.86rem; overflow-wrap: anywhere; }
+.ticket-scope .attn-main small { display: block; color: var(--tk-text-2); font-size: 0.74rem; }
+.ticket-scope .attn-date { flex: none; color: var(--tk-text-2); font-size: 0.74rem; white-space: nowrap; }
+.ticket-scope .attn-empty { margin: 0; padding: 18px 0; color: var(--tk-text-2); font-size: 0.86rem; }
+
+@media (max-width: 980px) { .ticket-scope .ov-grid { grid-template-columns: 1fr; } }
+@media (max-width: 820px) {
+  .ticket-scope .portal-side { overflow: visible; border-right: 0; border-bottom: 1px solid var(--tk-line-soft); }
+  .ticket-scope .portal-side nav { padding: 8px 10px; }
+  .ticket-scope .nav-group { display: contents; }
+  .ticket-scope .nav-label { display: none; }
+  .ticket-scope .portal-side nav button.active::before { display: none; }
+  .ticket-scope .top-logout { display: inline-flex; }
+  .ticket-scope .portal-top { padding: 10px 14px; }
+  .ticket-scope .portal-body { padding: 16px 14px 32px; }
+  .ticket-scope .portal-body h1 { font-size: 1.35rem; }
+}
+
+/* =====================================================================
+   Admin panels v2 - Service Requests, Borrow Slips, Accounts
+   ===================================================================== */
+.ticket-scope .portal .panel-head { align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; background: #fff; border: 1px solid var(--tk-line-soft); border-radius: 12px; box-shadow: var(--tk-shadow); }
+.ticket-scope .portal .panel-tools { flex: 1 1 280px; justify-content: flex-end; }
+.ticket-scope .portal .panel-tools input[type="search"] { flex: 1; min-width: 0; max-width: 320px; }
+.ticket-scope .portal .chip { padding: 6px 12px; border-radius: 999px; font-weight: 600; color: var(--tk-text-2); }
+.ticket-scope .portal .chip.on { background: var(--tk-blue-soft); border-color: var(--tk-blue); color: var(--tk-blue); }
+.ticket-scope .portal .chip.on b { color: var(--tk-blue); }
+.ticket-scope .portal .btn { border-radius: 8px; font-weight: 600; }
+.ticket-scope .portal .badge { padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; letter-spacing: 0.02em; }
+
+.ticket-scope .portal .admin-card[data-status] { margin-bottom: 14px; padding: 18px 20px 16px 24px; border-left: 4px solid var(--tk-line); border-radius: 12px; }
+.ticket-scope .portal .admin-card[data-status="pending"] { border-left-color: #E0A800; }
+.ticket-scope .portal .admin-card[data-status="accepted"],
+.ticket-scope .portal .admin-card[data-status="assigned"],
+.ticket-scope .portal .admin-card[data-status="slip_submitted"] { border-left-color: var(--tk-blue); }
+.ticket-scope .portal .admin-card[data-status="in_progress"],
+.ticket-scope .portal .admin-card[data-status="released"] { border-left-color: #7C4DDB; }
+.ticket-scope .portal .admin-card[data-status="completed"],
+.ticket-scope .portal .admin-card[data-status="returned"],
+.ticket-scope .portal .admin-card[data-status="client_signed"],
+.ticket-scope .portal .admin-card[data-status="received"] { border-left-color: #2E9E4F; }
+.ticket-scope .portal .admin-card[data-status="rejected"] { border-left-color: #D93025; }
+.ticket-scope .portal .admin-card > header { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .portal .admin-card > header strong { font-size: 1.05rem; color: var(--tk-navy); }
+.ticket-scope .portal .field p { font-weight: 500; color: var(--tk-text); }
+
+.ticket-scope .portal .trail { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; padding: 0 0 0 16px; list-style: none; border-left: 2px solid var(--tk-line-soft); }
+.ticket-scope .portal .trail:empty { display: none; }
+.ticket-scope .portal .trail li { position: relative; font-size: 0.84rem; color: var(--tk-text-2); }
+.ticket-scope .portal .trail li::before { content: ''; position: absolute; left: -22px; top: 0.4em; width: 10px; height: 10px; border-radius: 50%; background: var(--tk-blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--tk-blue); }
+.ticket-scope .portal .trail li.bad::before { background: #D93025; box-shadow: 0 0 0 1px #D93025; }
+
+.ticket-scope .portal .admin-actions { margin-top: 12px; padding: 12px; background: #F7F9FC; border-top: 0; border-radius: 10px; }
+.ticket-scope .portal .slip-box { margin: 10px 0; padding: 12px 14px; background: #F7F9FC; border: 1px solid var(--tk-line-soft); border-radius: 10px; }
+.ticket-scope .portal .slip-box > b { display: block; margin-bottom: 8px; font-size: 0.84rem; }
+
+.ticket-scope .portal .users-table { overflow: hidden; border-radius: 12px; box-shadow: var(--tk-shadow); }
+.ticket-scope .portal .users-table th { background: #F7F9FC; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--tk-text-2); }
+
+/* ---------- mobile: collapsible sidebar (drawer) for all three accounts ---------- */
+.ticket-scope .menu-btn,
+.ticket-scope .side-close { display: none; }
+.ticket-scope .side-backdrop { display: none; }
+
+@media (max-width: 820px) {
+  .ticket-scope .portal { grid-template-columns: 1fr; }
+  .ticket-scope .portal-side {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+    width: min(280px, 84vw); height: 100vh; height: 100dvh;
+    overflow-y: auto; border-right: 1px solid var(--tk-line-soft); border-bottom: 0;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .ticket-scope .portal-side.open { transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0, 0, 0, 0.25); transition: transform 0.25s ease; }
+  .ticket-scope .portal-side nav { flex-direction: column; overflow: visible; padding: 6px 12px 12px; }
+  .ticket-scope .nav-group { display: flex; }
+  .ticket-scope .nav-label { display: block; }
+  .ticket-scope .portal-side nav button { width: 100%; white-space: normal; }
+  .ticket-scope .portal-side nav button.active::before { display: block; }
+  .ticket-scope .side-foot { display: block; }
+  .ticket-scope .side-close { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; border: 0; border-radius: 8px; background: none; color: var(--tk-text-2); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .ticket-scope .side-close:hover { background: var(--tk-hover); }
+  .ticket-scope .side-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(16, 24, 40, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .ticket-scope .side-backdrop.show { opacity: 1; pointer-events: auto; }
+
+  .ticket-scope .portal-top { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; gap: 10px; padding: 10px 14px; }
+  .ticket-scope .menu-btn { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid var(--tk-line-soft); border-radius: 8px; background: #fff; color: var(--tk-text); cursor: pointer; }
+  .ticket-scope .menu-btn:hover { background: var(--tk-hover); }
+  .ticket-scope .top-title { flex: 1 1 0; margin-right: 0; }
+  .ticket-scope .top-title b { font-size: 0.95rem; }
+  .ticket-scope .top-title small { display: none; }
+  .ticket-scope .who { margin-right: 0; }
+  .ticket-scope .who > div { display: none; }
+  .ticket-scope .top-logout { display: none; }
+
+  .ticket-scope .portal .panel-head { padding: 10px; }
+  .ticket-scope .portal .chips { flex-wrap: nowrap; width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .ticket-scope .portal .chip { flex: none; white-space: nowrap; }
+  .ticket-scope .portal .panel-tools { flex-basis: 100%; }
+  .ticket-scope .portal .panel-tools input[type="search"] { max-width: none; }
+  .ticket-scope .portal .admin-card[data-status] { padding: 14px 14px 12px 16px; }
+  .ticket-scope .portal .admin-actions .btn { flex: 1 1 auto; }
+  .ticket-scope .portal .admin-actions .inline-form { width: 100%; }
+  .ticket-scope .portal .users-table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .ticket-scope .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ticket-scope .stat-card { min-height: 100px; padding: 14px; }
+  .ticket-scope .stat-card .sc-label { max-width: 100%; font-size: 0.68rem; }
+  .ticket-scope .stat-card .sc-icon { width: 32px; height: 32px; }
+  .ticket-scope .stat-card strong { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ticket-scope .portal-side,
+.ticket-scope .side-backdrop { transition: none; } }
+
+/* =====================================================================
+   Ticket printing (thermal 58/80 mm), print bar, "My requests"
+   ===================================================================== */
+.stub-root { display: none; }
+@page stub { size: auto; margin: 0; }
+@media print {
+  html.print-stub #root { display: none !important; }
+  /* Dialogs (portals) are outside #root: hide everything except the ticket. */
+  html.print-stub body > *:not(.stub-root) { display: none !important; }
+  html.print-stub,
+html.print-stub body { margin: 0 !important; background: #fff !important; }
+  html.print-stub .stub-root { display: block; page: stub; }
+}
+.ticket-stub { width: 72mm; margin: 0 auto; padding: 3mm 2mm 8mm; color: #000; background: #fff; font-family: 'Courier New', ui-monospace, monospace; font-weight: 700; font-size: 11pt; line-height: 1.25; text-align: center; opacity: 1; }
+.ticket-stub * { color: #000 !important; opacity: 1 !important; font-weight: 700; }
+.ticket-stub.w58 { width: 46mm; padding: 3mm 1mm 8mm; font-size: 10pt; }
+.ts-org { letter-spacing: 0.02em; }
+.ts-sub { font-size: 0.92em; }
+.ts-rule { margin: 2.5mm 0; border-top: 2px dashed #000; }
+.ts-kind { letter-spacing: 0.08em; text-transform: uppercase; }
+.ts-label { margin-top: 1.5mm; font-size: 0.9em; }
+.ts-no { font-size: 1.2em; word-break: break-all; }
+.ts-qr { display: block; width: 38mm; height: 38mm; margin: 3mm auto 1mm; }
+.w58 .ts-qr { width: 34mm; height: 34mm; }
+.ts-scan { font-size: 0.9em; }
+.ts-line { margin: 0.5mm 0; font-size: 0.95em; text-align: left; overflow-wrap: anywhere; }
+.ts-foot { margin-top: 1.5mm; font-size: 0.9em; overflow-wrap: anywhere; }
+
+.ticket-scope .print-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0 4px; }
+.ticket-scope .print-bar label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--tk-text-2); }
+.ticket-scope .print-bar select { padding: 6px 8px; border: 1px solid var(--tk-line); border-radius: 8px; background: #fff; font: inherit; }
+.ticket-scope .submit-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; padding: 10px 14px; background: #fff; border: 1px solid var(--tk-line-soft); border-radius: 10px; }
+.ticket-scope .submit-extra .print-bar { margin: 0; }
+.ticket-scope .btn-sm { padding: 4px 10px; font-size: 0.78rem; }
+.ticket-scope .admin-print { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.ticket-scope .admin-print select { padding: 4px 6px; border: 1px solid var(--tk-line); border-radius: 8px; background: #fff; font: inherit; font-size: 0.78rem; }
+.ticket-scope .admin-card > header .admin-print .btn-sm { margin-left: 0; }
+.ticket-scope .admin-card > header .btn-sm { margin-left: auto; }
+
+.ticket-scope .my-requests { margin-bottom: 14px; }
+.ticket-scope .my-requests > header small { color: var(--tk-text-2); }
+.ticket-scope .my-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ticket-scope .my-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--tk-line-soft); }
+.ticket-scope .my-list li:first-child { border-top: 0; }
+.ticket-scope .my-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.ticket-scope .my-open:hover .my-ref { color: var(--tk-blue); text-decoration: underline; }
+.ticket-scope .my-ref { font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
+.ticket-scope .my-kind { font-size: 0.74rem; color: var(--tk-text-2); }
+.ticket-scope .my-wait { color: var(--tk-text-2); }
+.ticket-scope .my-x { width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--tk-text-2); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.ticket-scope .my-x:hover { background: var(--tk-hover); color: #D93025; }
+
+/* Accounts: "Create account" opens a pop-up */
+.ticket-scope .users-head { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.ticket-scope .modal-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(16, 24, 40, 0.5); }
+.ticket-scope .modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px; background: #fff; border-radius: 14px; box-shadow: 0 20px 50px rgba(16, 24, 40, 0.3); }
+.ticket-scope .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ticket-scope .modal-head h2 { margin: 0; font-size: 1.1rem; }
+.ticket-scope .modal-close { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--muted, #667085); }
+.ticket-scope .modal .user-form { grid-template-columns: 1fr; }
+.ticket-scope .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.ticket-scope .modal-actions .btn { margin-bottom: 0; }
+
+.ticket-scope .module-switch { display: inline-flex; gap: 4px; margin-bottom: 14px; padding: 4px; background: #fff; border: 1px solid var(--tk-line-soft, #e4e7ec); border-radius: 12px; box-shadow: var(--tk-shadow); }
+.ticket-scope .module-switch a { padding: 7px 16px; border-radius: 9px; font-size: 0.9rem; font-weight: 600; text-decoration: none; color: var(--tk-text, #101828); }
+.ticket-scope .module-switch a:hover { background: #eef2f7; }
+.ticket-scope .module-switch a.active { background: var(--tk-blue, #1d4ed8); color: #fff; pointer-events: none; }
+
+/* ---- Create Account modal: official / government look ---- */
+.ticket-scope .modal-backdrop { background: rgba(10, 25, 47, 0.62); backdrop-filter: blur(2px); animation: cam-fade 0.16s ease; }
+.ticket-scope .modal.cam { width: min(560px, 100%); padding: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 10px; border: 1px solid var(--tk-line); box-shadow: 0 24px 60px rgba(10, 25, 47, 0.45); animation: cam-pop 0.2s ease; }
+.ticket-scope .cam-head { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: linear-gradient(135deg, var(--tk-navy) 0%, var(--tk-navy-2) 100%); color: #fff; }
+.ticket-scope .cam-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid rgba(255, 255, 255, 0.85); flex: none; }
+.ticket-scope .cam-titles { flex: 1; min-width: 0; }
+.ticket-scope .cam-titles small { display: block; font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.8; }
+.ticket-scope .cam-titles h2 { margin: 3px 0 0; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
+.ticket-scope .cam-close { width: 32px; height: 32px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; flex: none; }
+.ticket-scope .cam-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+.ticket-scope .cam-stripe { height: 4px; background: linear-gradient(90deg, #C9A227 0%, #E6C65A 50%, #C9A227 100%); }
+.ticket-scope .cam-body { padding: 18px 20px 6px; overflow: auto; background: #fff; }
+.ticket-scope .cam-note { margin: 0 0 14px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.45; color: var(--tk-navy); background: var(--tk-blue-soft); border-left: 3px solid var(--tk-blue); border-radius: 4px; }
+.ticket-scope .cam-section { margin: 14px 0 8px; padding-bottom: 5px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--tk-blue); border-bottom: 1px solid var(--tk-line-soft); }
+.ticket-scope .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.ticket-scope .cam-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: 0.8rem; font-weight: 600; color: #344054; }
+.ticket-scope .cam-field i { color: #D93025; font-style: normal; }
+.ticket-scope .portal .cam-field input[type="text"],
+.ticket-scope .portal .cam-field input[type="password"],
+.ticket-scope .portal .cam-field select { height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C5CEDB; background: #FBFCFE; }
+.ticket-scope .portal .cam-field input::placeholder { color: #98A2B3; }
+.ticket-scope .portal .cam-field select:disabled { background: #EEF1F6; color: #98A2B3; cursor: not-allowed; }
+.ticket-scope .portal .cam-field input:focus,
+.ticket-scope .portal .cam-field select:focus { background: #fff; border-color: var(--tk-blue); box-shadow: 0 0 0 3px rgba(31, 79, 134, 0.16); }
+.ticket-scope .cam-pw { position: relative; display: flex; }
+.ticket-scope .cam-pw input { flex: 1; padding-right: 64px !important; }
+.ticket-scope .cam-eye { position: absolute; right: 6px; top: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tk-blue-soft); color: var(--tk-blue); font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.ticket-scope .cam-eye:hover { background: #D3E2F4; }
+.ticket-scope .cam-hint { font-style: normal; font-weight: 500; font-size: 0.74rem; color: #667085; }
+.ticket-scope .cam-hint.ok { color: #1E7B3A; }
+.ticket-scope .cam-body .submit-err { margin: 4px 0 10px; }
+.ticket-scope .cam-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; background: #F6F8FB; border-top: 1px solid var(--tk-line-soft); }
+.ticket-scope .cam-req { font-size: 0.74rem; color: #667085; }
+.ticket-scope .cam-req i { color: #D93025; font-style: normal; }
+.ticket-scope .cam-btns { display: flex; gap: 10px; margin-left: auto; }
+.ticket-scope .cam-btns .btn { margin-bottom: 0; min-width: 104px; height: 38px; }
+@keyframes cam-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cam-pop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) {
+  .ticket-scope .cam-grid { grid-template-columns: 1fr; }
+  .ticket-scope .cam-titles small { display: none; }
+  .ticket-scope .cam-foot { justify-content: stretch; }
+  .ticket-scope .cam-btns { width: 100%; }
+  .ticket-scope .cam-btns .btn { flex: 1; }
+}
+
+/* Bluetooth printer button (Admin > Print ticket) */
+.ticket-scope .admin-print { flex-wrap: wrap; }
+.ticket-scope .printer-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ticket-scope .printer-btn .nav-icon { flex: none; }
+.ticket-scope .printer-btn .printer-state { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-scope .printer-btn.on { background: #DDF3E4; color: #17653A; }
+.ticket-scope .printer-btn.on:hover:not(:disabled) { background: #C9EBD5; }
+.ticket-scope .printer-btn.on .nav-icon { color: #1E8E4E; }
+.ticket-scope .printer-msg { flex-basis: 100%; text-align: right; color: #B3261E; font-size: 0.74rem; }
+
+/* =====================================================================
+   Appearance switch (sidebar) + DARK MODE for the staff portal
+   Dark colors apply only while <html data-theme="dark"> (set by the portal), and never in print.
+   ===================================================================== */
+.ticket-scope .theme-wrap { margin-top: 12px; }
+.ticket-scope .theme-label { display: block; margin-bottom: 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tk-text-2); }
+.ticket-scope .theme-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border: 1px solid var(--tk-line); border-radius: 10px; background: var(--tk-hover); }
+.ticket-scope .theme-switch button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 4px 6px; border: 0; border-radius: 7px; background: none; color: var(--tk-text-2); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.ticket-scope .theme-switch button:hover { color: var(--tk-text); }
+.ticket-scope .theme-switch button.on { background: var(--tk-card); color: var(--tk-blue); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18); }
+.ticket-scope .theme-switch button:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 1px; }
+
+@media screen {
+  .ticket-scope[data-theme='dark'] { color-scheme: dark; }
+  .ticket-scope[data-theme='dark'],
+.ticket-scope[data-theme='dark'] .portal,
+.ticket-scope[data-theme='dark'] .portal-login {
+    --tk-bg: #0E1420; --tk-card: #171F2D; --tk-text: #E6EBF2; --tk-text-2: #97A4B6;
+    --tk-line: #2D3B50; --tk-line-soft: #243146; --tk-hover: #1F2A3B;
+    --tk-btn-gray: #263246; --tk-btn-gray-hover: #30405A;
+    --tk-blue: #3B82D6; --tk-blue-hover: #2F70BD; --tk-blue-soft: #1B3354;
+    --tk-navy: #17375F; --tk-navy-2: #2B5A8E;
+    --tk-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .ticket-scope[data-theme='dark'] { background: var(--tk-bg); color: var(--tk-text); }
+
+  /* surfaces that were hard-coded white */
+  .ticket-scope[data-theme='dark'] .portal-side,
+.ticket-scope[data-theme='dark'] .portal-top,
+.ticket-scope[data-theme='dark'] .stat-card,
+.ticket-scope[data-theme='dark'] .panel-card,
+.ticket-scope[data-theme='dark'] .portal .panel-head,
+.ticket-scope[data-theme='dark'] .modal,
+.ticket-scope[data-theme='dark'] .menu-btn,
+.ticket-scope[data-theme='dark'] .side-foot .side-user,
+.ticket-scope[data-theme='dark'] .side-signout,
+.ticket-scope[data-theme='dark'] .admin-print select,
+.ticket-scope[data-theme='dark'] .module-switch,
+.ticket-scope[data-theme='dark'] .cam-body { background: var(--tk-card); }
+  .ticket-scope[data-theme='dark'] .portal .admin-actions,
+.ticket-scope[data-theme='dark'] .portal .slip-box,
+.ticket-scope[data-theme='dark'] .portal .users-table th,
+.ticket-scope[data-theme='dark'] .cam-foot { background: var(--tk-hover); }
+  .ticket-scope[data-theme='dark'] .module-switch a:hover { background: var(--tk-hover); }
+  .ticket-scope[data-theme='dark'] .portal .trail li::before { border-color: var(--tk-card); }
+  .ticket-scope[data-theme='dark'] .stat-card strong,
+.ticket-scope[data-theme='dark'] .portal .admin-card > header strong { color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .stat-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+  .ticket-scope[data-theme='dark'] .portal-side.open { box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
+  .ticket-scope[data-theme='dark'] .side-backdrop { background: rgba(0, 0, 0, 0.6); }
+  .ticket-scope[data-theme='dark'] .modal-backdrop { background: rgba(0, 0, 0, 0.7); }
+  .ticket-scope[data-theme='dark'] .theme-switch button.on { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+  /* Create Account modal */
+  .ticket-scope[data-theme='dark'] .cam-note { color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .cam-field { color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .cam-hint,
+.ticket-scope[data-theme='dark'] .cam-req { color: var(--tk-text-2); }
+  .ticket-scope[data-theme='dark'] .cam-hint.ok { color: #7FD494; }
+  .ticket-scope[data-theme='dark'] .portal .cam-field input[type="text"],
+.ticket-scope[data-theme='dark'] .portal .cam-field input[type="password"],
+.ticket-scope[data-theme='dark'] .portal .cam-field select { background: #121A27; border-color: var(--tk-line); color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .portal .cam-field input:focus,
+.ticket-scope[data-theme='dark'] .portal .cam-field select:focus { background: #0E1420; box-shadow: 0 0 0 3px rgba(59, 130, 214, 0.35); }
+  .ticket-scope[data-theme='dark'] .portal .cam-field select:disabled { background: var(--tk-hover); color: var(--tk-text-2); }
+  .ticket-scope[data-theme='dark'] .portal .cam-field input::placeholder { color: #6E7C90; }
+  .ticket-scope[data-theme='dark'] .cam-eye:hover { background: #24426B; }
+
+  /* alerts, badges, status pills */
+  .ticket-scope[data-theme='dark'] .banner { background: #3A3015; color: #F2D675; }
+  .ticket-scope[data-theme='dark'] .banner.bad { background: #3B1C1C; color: #F6A6A0; }
+  .ticket-scope[data-theme='dark'] .badge { background: var(--tk-btn-gray); color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .badge-pending { background: #3A3015; color: #F2D675; }
+  .ticket-scope[data-theme='dark'] .badge-accepted,
+.ticket-scope[data-theme='dark'] .badge-assigned,
+.ticket-scope[data-theme='dark'] .badge-slip_submitted { background: var(--tk-blue-soft); color: #8DBBF2; }
+  .ticket-scope[data-theme='dark'] .badge-in_progress,
+.ticket-scope[data-theme='dark'] .badge-released { background: #2C2250; color: #C7B2FF; }
+  .ticket-scope[data-theme='dark'] .badge-completed,
+.ticket-scope[data-theme='dark'] .badge-returned,
+.ticket-scope[data-theme='dark'] .badge-client_signed,
+.ticket-scope[data-theme='dark'] .badge-received { background: #17351F; color: #8FD99A; }
+  .ticket-scope[data-theme='dark'] .badge-rejected { background: #3B1C1C; color: #F6A6A0; }
+  .ticket-scope[data-theme='dark'] .online { background: #14341F; color: #7FD494; }
+  .ticket-scope[data-theme='dark'] .online.off { background: #3B1C1C; color: #F6A6A0; }
+  .ticket-scope[data-theme='dark'] .trail .bad { color: #F6A6A0; }
+  .ticket-scope[data-theme='dark'] .printer-btn.on { background: #14341F; color: #7FD494; }
+  .ticket-scope[data-theme='dark'] .printer-btn.on:hover:not(:disabled) { background: #1B4529; }
+  .ticket-scope[data-theme='dark'] .printer-btn.on .nav-icon { color: #7FD494; }
+  .ticket-scope[data-theme='dark'] .printer-msg { color: #F6A6A0; }
+
+  /* loading screens while the portal is open */
+  .ticket-scope[data-theme='dark'] .busy-overlay { background: rgba(14, 20, 32, 0.82); }
+  .ticket-scope[data-theme='dark'] .splash { background: radial-gradient(circle at 50% 42%, #1B2638 0%, #121A27 55%, #0E1420 100%); }
+  .ticket-scope[data-theme='dark'] .ll-title { color: #C9D8F2; }
+  .ticket-scope[data-theme='dark'] .ll-sub,
+.ticket-scope[data-theme='dark'] .ll-label { color: var(--tk-text-2); }
+}
+
+/* ---- Theme switch: compact version (public pages + login) ---- */
+.ticket-scope .theme-wrap.compact { margin-top: 0; }
+.ticket-scope .theme-switch.compact { display: inline-grid; grid-template-columns: repeat(3, 34px); }
+.ticket-scope .theme-switch.compact button { min-height: 30px; padding: 4px; }
+.ticket-scope .theme-switch.compact button span { display: none; }
+.ticket-scope .form-picker .theme-wrap { flex: none; }
+.ticket-scope .theme-float { position: fixed; top: 12px; right: 12px; z-index: 5; }
+.ticket-scope .theme-float .theme-switch { background: rgba(255, 255, 255, 0.92); border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+@media (max-width: 525px) { .ticket-scope .form-picker .theme-wrap { margin-left: auto; } }
+
+/* ---- DARK MODE: public forms, tracking page and staff login ---- */
+@media screen {
+  .ticket-scope[data-theme='dark'] .submit-ok { background: #14341F; color: #7FD494; }
+  .ticket-scope[data-theme='dark'] .submit-err { background: #3B1C1C; color: #F6A6A0; }
+  .ticket-scope[data-theme='dark'] .sheet input:hover,
+.ticket-scope[data-theme='dark'] .sheet select:hover,
+.ticket-scope[data-theme='dark'] .sheet textarea:hover { border-color: #4A5B75; }
+  .ticket-scope[data-theme='dark'] .sheet input,
+.ticket-scope[data-theme='dark'] .sheet select,
+.ticket-scope[data-theme='dark'] .sheet textarea { background: #121A27; }
+  .ticket-scope[data-theme='dark'] .sheet input::placeholder,
+.ticket-scope[data-theme='dark'] .sheet textarea::placeholder { color: #6E7C90; }
+  .ticket-scope[data-theme='dark'] .print-bar select,
+.ticket-scope[data-theme='dark'] .submit-extra,
+.ticket-scope[data-theme='dark'] .form-picker select { background: var(--tk-card); color: var(--tk-text); }
+  .ticket-scope[data-theme='dark'] .seal-fallback { border-color: #4A5B75; }
+  .ticket-scope[data-theme='dark'] .preview-overlay { background: rgba(0, 0, 0, 0.88); }
+  .ticket-scope[data-theme='dark'] .phone-contact { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+
+  /* staff login: same photo, darker tint and a dark glass card */
+  .ticket-scope[data-theme='dark'] .portal-login {
+    background: linear-gradient(rgba(6, 12, 24, 0.8), rgba(6, 12, 24, 0.88)), url('/musuan.jpg') center / cover no-repeat;
+  }
+  .ticket-scope[data-theme='dark'] .portal-login .admin-card.login { background: rgba(14, 20, 32, 0.68); border-color: rgba(255, 255, 255, 0.16); }
+  .ticket-scope[data-theme='dark'] .portal-login .admin-card.login input[type="text"],
+.ticket-scope[data-theme='dark'] .portal-login .admin-card.login input[type="password"] { background: rgba(10, 16, 28, 0.8); color: var(--tk-text); border-color: rgba(255, 255, 255, 0.18); }
+  .ticket-scope[data-theme='dark'] .theme-float .theme-switch { background: rgba(23, 31, 45, 0.92); border-color: rgba(255, 255, 255, 0.16); }
+}
+
+/* =====================================================================
+   Embedded in CityDocs DMS (staff pages render inside the DMS shell)
+   ===================================================================== */
+.ticket-scope.ticket-embedded { background: transparent; min-height: 0; }
+.ticket-scope.ticket-embedded[data-theme='dark'] { background: var(--tk-bg); padding: 16px; border-radius: 12px; }
+.ticket-scope.ticket-embedded .portal { display: block; min-height: 0; background: transparent; }
+.ticket-scope.ticket-embedded .portal-main { display: block; }
+.ticket-scope.ticket-embedded .portal-body { max-width: none; padding: 0; }
+.ticket-scope.ticket-embedded .portal-login { min-height: 70vh; border-radius: 12px; }
+.ticket-scope .theme-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.ticket-scope .staff-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin-bottom: 18px; padding: 10px 14px;
+  background: var(--tk-card); border: 1px solid var(--tk-line-soft); border-radius: 12px; box-shadow: var(--tk-shadow);
+}
+.ticket-scope .staff-bar .who { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.ticket-scope .staff-bar .who b { display: block; font-size: 0.9rem; }
+.ticket-scope .staff-bar .who small { color: var(--tk-text-2); }
+.ticket-scope .staff-bar .online { font-size: 0.78rem; font-weight: 600; color: #1a7f37; }
+.ticket-scope .staff-bar .online.off { color: #b42318; }
+@media screen {
+  .ticket-scope[data-theme='dark'] .staff-bar { background: var(--tk-card); }
+  .ticket-scope[data-theme='dark'] .staff-bar .online { color: #7FD494; }
+}
+
+/* Print ticket controls (58 mm / QR / Connect / Print ticket) on the requester pages. */
+.ticket-scope .submit-extra .admin-print,
+.ticket-scope .print-ticket-row .admin-print { margin-left: 0; }
+.ticket-scope .print-ticket-row { margin-bottom: 4px; }
+.ticket-scope .submit-extra .printer-msg,
+.ticket-scope .print-ticket-row .printer-msg { text-align: left; }
