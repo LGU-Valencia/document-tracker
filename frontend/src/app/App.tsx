@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '@/features/authentication/hooks/useAuth';
 import { ToastProvider } from '@/hooks/useToast';
 import { ConfirmDialogProvider } from '@/components/ui/ConfirmDialog';
@@ -29,14 +29,6 @@ import { RolesPermissionsPage } from '@/features/system-admin/roles-permissions/
 import { AuditLogsPage } from '@/features/system-admin/audit-logs/pages/AuditLogsPage';
 import { SettingsPage } from '@/features/profile/pages/SettingsPage';
 import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage';
-import { TicketingDashboardPage } from '@/features/ticketing/pages/TicketingDashboardPage';
-import { ServiceRequestsPage } from '@/features/ticketing/pages/ServiceRequestsPage';
-import { BorrowSlipsPage } from '@/features/ticketing/pages/BorrowSlipsPage';
-import { TicketPublicLayout } from '@/features/ticket/shared/layouts/TicketPublicLayout';
-import { ServiceRequestFormPage } from '@/features/ticket/service-req/page/ServiceRequestFormPage';
-import { BorrowSlipPage } from '@/features/ticket/borrow-slip/page/BorrowSlipPage';
-import { TrackPage } from '@/features/ticket/user/page/TrackPage';
-import { TICKET_ROUTES } from '@/app/ticketRoutes';
 import { RECIPIENT_TRACKING_ROLES } from '@/constants';
 
 export function App() {
@@ -48,7 +40,7 @@ future={{
       }}
     >
       <AuthProvider>
-        <ToastProvider>
+        <ToastProvider> 
           <ConfirmDialogProvider>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
@@ -62,14 +54,6 @@ future={{
                   </ProtectedRoute>
                 }
               />
-
-              {/* Requester pages of the ITSD ticketing (no login). Staff portal = separate ticketing site. */}
-              <Route element={<TicketPublicLayout />}>
-                <Route path={TICKET_ROUTES.serviceRequestForm} element={<ServiceRequestFormPage />} />
-                <Route path={TICKET_ROUTES.borrowSlipForm} element={<BorrowSlipPage />} />
-                <Route path={TICKET_ROUTES.track} element={<TrackPage />} />
-                <Route path={`${TICKET_ROUTES.track}/:ref`} element={<TrackPage />} />
-              </Route>
 
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -187,12 +171,6 @@ future={{
                 />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-
-                {/* Ticketing admin pages (DMS login, same layout). */}
-                <Route path="/ticketing" element={<Navigate to={TICKET_ROUTES.dashboard} replace />} />
-                <Route path={TICKET_ROUTES.dashboard} element={<TicketingDashboardPage />} />
-                <Route path={TICKET_ROUTES.serviceRequests} element={<ServiceRequestsPage />} />
-                <Route path={TICKET_ROUTES.borrowSlips} element={<BorrowSlipsPage />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
