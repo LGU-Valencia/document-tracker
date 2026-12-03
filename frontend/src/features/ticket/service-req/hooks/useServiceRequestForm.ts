@@ -45,7 +45,6 @@ export function useServiceRequestForm() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [ticketNo, setTicketNo] = useState('')
-  const [lastInfo, setLastInfo] = useState<{ name: string; office: string } | null>(null)
   const [apiError, setApiError] = useState('')
   const [validationError, setValidationError] = useState('')
 
@@ -109,7 +108,6 @@ export function useServiceRequestForm() {
     try {
       const no = await serviceRequestApi.submitRequest(current)
       setTicketNo(no)
-      setLastInfo({ name: current.name, office: current.office })
       rememberRequest(no, 'service-request')
       formRef.current = emptyForm
       setForm(emptyForm)
@@ -145,7 +143,6 @@ export function useServiceRequestForm() {
     submitting,
     submitted,
     ticketNo,
-    lastInfo,
     error: validationError || apiError,
     fieldErrors,
     handleSubmit,

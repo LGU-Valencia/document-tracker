@@ -1,11 +1,8 @@
 import { useId, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
-import { trackPath } from '@/app/ticketRoutes'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
 import { PrintPreview } from '@/features/ticket/service-req/components/PrintPreview'
 import { PrintSheet } from '@/features/ticket/service-req/components/PrintSheet'
-import { TicketPrintControls } from '@/features/ticket/shared/components/TicketPrintControls'
 import { focusFirstInvalidField } from '@/features/ticket/shared/lib/formValidation'
 import { useServiceRequestForm } from '@/features/ticket/service-req/hooks/useServiceRequestForm'
 import type { ServiceRequestErrorKey } from '@/features/ticket/service-req/hooks/useServiceRequestForm'
@@ -15,7 +12,7 @@ import '@/features/ticket/service-req/styles/serviceRequestForm.css'
 export function ServiceRequestFormPage() {
   const {
     form, set, onBlur, offices, categories, sealMissing, onSealError,
-    submitting, submitted, ticketNo, lastInfo, error, fieldErrors,
+    submitting, submitted, ticketNo, error, fieldErrors,
     handleSubmit, clearForm,
   } = useServiceRequestForm()
   const [previewing, setPreviewing] = useState(false)
@@ -383,22 +380,6 @@ export function ServiceRequestFormPage() {
               {submitted && (
                 <div className="srf-alert srf-alert-success" role="status">
                   Request submitted. Your ticket number is <strong>{ticketNo}</strong>. Save it to track your request. Salamat!
-                </div>
-              )}
-
-              {submitted && ticketNo && (
-                <div className="srf-post-submit">
-                  <Link className="srf-btn srf-btn-secondary" to={trackPath(ticketNo)}>
-                    Track this request
-                  </Link>
-                  <TicketPrintControls
-                    info={{
-                      ref: ticketNo,
-                      kind: 'service-request',
-                      name: lastInfo?.name,
-                      office: lastInfo?.office,
-                    }}
-                  />
                 </div>
               )}
             </div>
