@@ -72,11 +72,11 @@ export function TicketingDashboardPage() {
       {error && <p className="mb-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{error}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Total Requests" value={sr?.total ?? 0} icon={<ClipboardList className="h-5 w-5" />} tone="bg-blue-50 text-blue-600" />
-        <StatCard label="Pending" value={sr?.pending ?? 0} icon={<Clock className="h-5 w-5" />} tone="bg-amber-50 text-amber-600" />
-        <StatCard label="In Progress" value={sr?.inProgress ?? 0} icon={<Truck className="h-5 w-5" />} tone="bg-blue-50 text-blue-600" />
-        <StatCard label="Completed" value={sr?.completed ?? 0} icon={<CheckCircle2 className="h-5 w-5" />} tone="bg-emerald-50 text-emerald-600" />
-        <StatCard label="Active Borrow Slips" value={bs?.active ?? 0} icon={<Package className="h-5 w-5" />} tone="bg-rose-50 text-rose-600" note={`${bs?.overdue ?? 0} overdue`} />
+        <StatCard label="Total Requests" value={sr?.total ?? 0} icon={<ClipboardList className="h-5 w-5" />} tone="bg-slate-100 text-slate-500" />
+        <StatCard label="Pending" value={sr?.pending ?? 0} icon={<Clock className="h-5 w-5" />} tone="bg-slate-100 text-slate-500" />
+        <StatCard label="In Progress" value={sr?.inProgress ?? 0} icon={<Truck className="h-5 w-5" />} tone="bg-slate-100 text-slate-500" />
+        <StatCard label="Completed" value={sr?.completed ?? 0} icon={<CheckCircle2 className="h-5 w-5" />} tone="bg-slate-100 text-slate-500" />
+        <StatCard label="Active Borrow Slips" value={bs?.active ?? 0} icon={<Package className="h-5 w-5" />} tone="bg-slate-100 text-slate-500" note={`${bs?.overdue ?? 0} overdue`} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -108,18 +108,18 @@ export function TicketingDashboardPage() {
           <Card>
             <CardHeader title="Request Status" description="Current breakdown of records" />
             <div className="space-y-4">
-              <Bar label="Pending" count={sr?.pending ?? 0} total={sr?.total ?? 0} color="bg-amber-500" />
-              <Bar label="In Progress" count={sr?.inProgress ?? 0} total={sr?.total ?? 0} color="bg-blue-500" />
-              <Bar label="Completed" count={sr?.completed ?? 0} total={sr?.total ?? 0} color="bg-emerald-500" />
+              <Bar label="Pending" count={sr?.pending ?? 0} total={sr?.total ?? 0} color="bg-slate-400" />
+              <Bar label="In Progress" count={sr?.inProgress ?? 0} total={sr?.total ?? 0} color="bg-slate-600" />
+              <Bar label="Completed" count={sr?.completed ?? 0} total={sr?.total ?? 0} color="bg-slate-800" />
             </div>
           </Card>
           <Card>
             <CardHeader title="Borrow Slip Status" description="Current breakdown of records" />
             <div className="space-y-4">
-              <Bar label="Pending" count={bs?.pending ?? 0} total={bs?.total ?? 0} color="bg-amber-500" />
-              <Bar label="Borrowed" count={bs?.borrowed ?? 0} total={bs?.total ?? 0} color="bg-blue-500" />
-              <Bar label="Overdue" count={bs?.overdue ?? 0} total={bs?.total ?? 0} color="bg-rose-500" />
-              <Bar label="Returned" count={bs?.returned ?? 0} total={bs?.total ?? 0} color="bg-emerald-500" />
+              <Bar label="Pending" count={bs?.pending ?? 0} total={bs?.total ?? 0} color="bg-slate-400" />
+              <Bar label="Borrowed" count={bs?.borrowed ?? 0} total={bs?.total ?? 0} color="bg-slate-600" />
+              <Bar label="Overdue" count={bs?.overdue ?? 0} total={bs?.total ?? 0} color="bg-slate-900" />
+              <Bar label="Returned" count={bs?.returned ?? 0} total={bs?.total ?? 0} color="bg-slate-800" />
             </div>
           </Card>
         </div>

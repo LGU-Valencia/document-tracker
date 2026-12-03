@@ -182,7 +182,7 @@ const modalError = modal.kind === 'closed' ? null : actionError;
         description="Manage the organizational structure"
         actions={
           hasPermission('offices.create') ? (
-            <Button leftIcon={<PlusCircle className="w-4 h-4" />} onClick={handleCreate}>
+            <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<PlusCircle className="w-4 h-4" />} onClick={handleCreate}>
               Add Office
             </Button>
           ) : null
@@ -285,7 +285,7 @@ const modalError = modal.kind === 'closed' ? null : actionError;
                         Clear filters
                       </Button>
                     ) : hasPermission('offices.create') ? (
-                      <Button onClick={handleCreate}>Add Office</Button>
+                      <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" onClick={handleCreate}>Add Office</Button>
                     ) : null
                   }
                 />

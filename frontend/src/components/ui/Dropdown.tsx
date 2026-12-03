@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
@@ -23,6 +23,36 @@ interface DropdownProps {
 export function Dropdown({ trigger, items, align = 'right', className }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // The menu is positioned with `fixed` so that table / card containers with overflow never clip it.
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !menuRef.current) return;
+    const t = ref.current.getBoundingClientRect();
+    const m = menuRef.current.getBoundingClientRect();
+    const gap = 4;
+    let top = t.bottom + gap;
+    if (top + m.height > window.innerHeight - 8) top = Math.max(8, t.top - m.height - gap); // flip up when no room below
+    let left = align === 'right' ? t.right - m.width : t.left;
+    left = Math.min(Math.max(8, left), window.innerWidth - m.width - 8);
+    setPos({ top, left });
+  }, [open, align, items.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) setPos(null);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -45,10 +75,9 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
       </div>
       {open && (
         <div
-          className={cn(
-            'absolute z-40 mt-1 min-w-[200px] bg-white border border-slate-200 rounded-md overflow-hidden',
-            align === 'right' ? 'right-0' : 'left-0'
-          )}
+          ref={menuRef}
+          style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
+          className="z-50 min-w-[200px] bg-white border border-slate-200 rounded-md overflow-hidden shadow-md"
           role="menu"
         >
           <div className="py-1">

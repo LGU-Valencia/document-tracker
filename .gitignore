@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # Dependencies
 node_modules/
@@ -40,3 +41,13 @@ desktop.ini
 *.tmp
 *.temp
 .cache/
+=======
+﻿node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+uploads/
+set-admin.js
+>>>>>>> 21bb1da (feat: update UI (ticketing, roles, theme, print ticket))

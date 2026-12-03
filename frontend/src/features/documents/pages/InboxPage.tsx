@@ -388,10 +388,10 @@ function SmallStat({
     <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
       <div className={cn(
         'flex h-9 w-9 items-center justify-center rounded-md border',
-        accent === 'amber' ? 'border-amber-200 bg-amber-50 text-amber-700' :
-          accent === 'indigo' ? 'border-indigo-200 bg-indigo-50 text-indigo-700' :
-            accent === 'emerald' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' :
-              'border-rose-200 bg-rose-50 text-rose-700',
+        accent === 'amber' ? 'border-slate-200 bg-slate-50 text-slate-700' :
+          accent === 'indigo' ? 'border-slate-200 bg-slate-50 text-slate-700' :
+            accent === 'emerald' ? 'border-slate-200 bg-slate-50 text-slate-700' :
+              'border-slate-200 bg-slate-50 text-slate-700',
       )}>
         {icon}
       </div>

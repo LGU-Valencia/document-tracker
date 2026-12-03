@@ -6,13 +6,14 @@ import { useAuth } from '@/features/authentication/hooks/useAuth';
 /** Switch between the two systems of this site: Ticketing | Document Tracker (same on both sides). */
 export function ModuleSwitch() {
   const { user } = useAuth();
-  const inTicketing = useLocation().pathname.startsWith('/ticketing');
+  const path = useLocation().pathname;
+  const inTicketing = path.startsWith('/ticketing');
   if (isTicketingOnly(user?.role)) return null; // Technicians and Supervisors only use Ticketing
   const base = 'inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold';
-  const active = `${base} bg-primary text-primary-foreground`;
-  const idle = `${base} text-foreground hover:bg-muted`;
+  const active = `${base} border border-slate-300 bg-white text-slate-900 shadow-sm`;
+  const idle = `${base} border border-transparent text-slate-500 hover:text-slate-900`;
   return (
-    <nav aria-label="Switch system" className="mb-4 inline-flex gap-1 rounded-xl border bg-card p-1">
+    <nav aria-label="Switch system" className="mb-4 inline-flex gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
       {inTicketing ? (
         <span aria-current="page" className={active}><Ticket className="h-4 w-4" />Ticketing</span>
       ) : (

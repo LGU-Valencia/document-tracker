@@ -10,10 +10,10 @@ interface AuditStatCardProps {
 
 const ACCENT: Record<NonNullable<AuditStatCardProps['accent']>, string> = {
   slate: 'bg-slate-50 text-slate-700 border-slate-200',
-  brand: 'bg-brand-50 text-brand-700 border-brand-200',
-  indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
+  brand: 'bg-slate-50 text-slate-700 border-slate-200',
+  indigo: 'bg-slate-50 text-slate-700 border-slate-200',
+  emerald: 'bg-slate-50 text-slate-700 border-slate-200',
+  amber: 'bg-slate-50 text-slate-700 border-slate-200',
 };
 
 const ACCENT_TEXT: Record<NonNullable<AuditStatCardProps['accent']>, string> = {

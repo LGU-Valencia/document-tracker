@@ -115,7 +115,7 @@ export function OutboxPage() {
         actions={
           <div className="flex items-center gap-2">
             {hasPermission('documents.create') && (
-              <Button leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
+              <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
                 Register Document
               </Button>
             )}
@@ -217,7 +217,7 @@ export function OutboxPage() {
                 hasFilters ? (
                   <Button variant="outline" onClick={resetFilters}>Reset filters</Button>
                 ) : hasPermission('documents.create') ? (
-                  <Button leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
+                  <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
                     Register Document
                   </Button>
                 ) : null
@@ -352,10 +352,10 @@ function OutboxStat({
     <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
       <div className={cn(
         'flex h-9 w-9 items-center justify-center rounded-md border',
-        accent === 'amber' && 'border-amber-200 bg-amber-50 text-amber-700',
-        accent === 'emerald' && 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        accent === 'blue' && 'border-blue-200 bg-blue-50 text-blue-700',
-        accent === 'indigo' && 'border-indigo-200 bg-indigo-50 text-indigo-700',
+        accent === 'amber' && 'border-slate-200 bg-slate-50 text-slate-700',
+        accent === 'emerald' && 'border-slate-200 bg-slate-50 text-slate-700',
+        accent === 'blue' && 'border-slate-200 bg-slate-50 text-slate-700',
+        accent === 'indigo' && 'border-slate-200 bg-slate-50 text-slate-700',
       )}>
         {icon}
       </div>

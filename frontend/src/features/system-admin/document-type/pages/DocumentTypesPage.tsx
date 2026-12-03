@@ -245,6 +245,7 @@ export function DocumentTypesPage() {
         actions={
           hasPermission('documents.edit') ? (
             <Button
+              className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white"
               leftIcon={<PlusCircle className="w-4 h-4" />}
               onClick={handleCreate}
             >
@@ -377,7 +378,7 @@ export function DocumentTypesPage() {
                       Clear filters
                     </Button>
                   ) : hasPermission('documents.edit') ? (
-                    <Button onClick={handleCreate}>Add Document Type</Button>
+                    <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" onClick={handleCreate}>Add Document Type</Button>
                   ) : null
                 }
               />

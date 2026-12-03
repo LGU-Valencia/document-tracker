@@ -329,7 +329,7 @@ export function DocumentsListPage() {
         actions={
           <div className="flex items-center gap-2">
             {hasPermission('documents.create') ? (
-              <Button leftIcon={<PlusCircle className="w-4 h-4" />} onClick={openRegistration}>
+              <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<PlusCircle className="w-4 h-4" />} onClick={openRegistration}>
                 Register Document
               </Button>
             ) : null}

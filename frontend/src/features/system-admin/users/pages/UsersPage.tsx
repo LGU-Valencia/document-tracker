@@ -223,7 +223,7 @@ export function UsersPage() {
         description="Manage system users, roles, and office assignments"
         actions={
           hasPermission('users.create') ? (
-            <Button leftIcon={<PlusCircle className="w-4 h-4" />} onClick={() => setAddUserOpen(true)}>
+            <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<PlusCircle className="w-4 h-4" />} onClick={() => setAddUserOpen(true)}>
               Add User
             </Button>
           ) : null
@@ -313,7 +313,7 @@ export function UsersPage() {
                 description="Get started by creating the first user account."
                 action={
                   hasPermission('users.create') ? (
-                    <Button onClick={() => setAddUserOpen(true)}>Add User</Button>
+                    <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" onClick={() => setAddUserOpen(true)}>Add User</Button>
                   ) : null
                 }
               />

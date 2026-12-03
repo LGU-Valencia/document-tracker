@@ -137,7 +137,7 @@ export function DashboardPage() {
               </Button>
             </Link>
             {hasPermission('documents.create') && (
-              <Button variant="primary" leftIcon={<FilePlus className="w-4 h-4" />} onClick={openRegistration}>
+              <Button variant="primary" className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<FilePlus className="w-4 h-4" />} onClick={openRegistration}>
                 Register Document
               </Button>
             )}

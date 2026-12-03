@@ -10,10 +10,10 @@ interface NotificationStatCardProps {
 
 const ACCENT_STYLES: Record<NonNullable<NotificationStatCardProps['accent']>, string> = {
   slate: 'bg-slate-50 text-slate-700 border-slate-200',
-  brand: 'bg-brand-50 text-brand-700 border-brand-200',
-  indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
-  blue: 'bg-blue-50 text-blue-700 border-blue-200',
+  brand: 'bg-slate-50 text-slate-700 border-slate-200',
+  indigo: 'bg-slate-50 text-slate-700 border-slate-200',
+  amber: 'bg-slate-50 text-slate-700 border-slate-200',
+  blue: 'bg-slate-50 text-slate-700 border-slate-200',
 };
 
 export function NotificationStatCard({
