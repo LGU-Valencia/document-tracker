@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ThemeSwitch } from '@/features/ticket/shared/components/ThemeSwitch'
-import { useResolvedTheme, useThemePref } from '@/features/ticket/shared/lib/theme'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 import { PhoneContact } from '@/features/ticket/shared/components/PhoneContact'
 import { TICKET_ROUTES } from '@/app/ticketRoutes'
 import '@/features/ticket/shared/styles/ticket.css'
@@ -19,8 +18,6 @@ export function TicketPublicLayout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const isForm = FORMS.some((f) => f.to === pathname)
-  const theme = useResolvedTheme()
-  const { pref, setPref } = useThemePref()
   const isTrack = pathname.startsWith(TICKET_ROUTES.track)
 
   useEffect(() => {
@@ -32,22 +29,33 @@ export function TicketPublicLayout() {
   }, [pathname, isTrack])
 
   return (
-    <div className="ticket-scope" data-theme={theme} style={{ minHeight: '100vh' }}>
-      <nav className="form-picker no-print" aria-label="Choose form">
-        <div>
-          <label htmlFor="form-select">Select form</label>
-          <select id="form-select" value={isForm ? pathname : ''} onChange={(e) => navigate(e.target.value)}>
-            {!isForm && <option value="" disabled>Select form…</option>}
-            {FORMS.map((f) => (
-              <option key={f.to} value={f.to}>{f.label}</option>
-            ))}
-          </select>
-          <span className="picker-links">
-            <NavLink to={TICKET_ROUTES.track} className={({ isActive }) => (isActive ? 'active' : '')}>Track request</NavLink>
-            <Link to={TICKET_ROUTES.dashboard}>Staff portal</Link>
-            <Link to="/dashboard">CityDocs DMS</Link>
-          </span>
-          <ThemeSwitch pref={pref} onChange={setPref} compact />
+    <div className="ticket-scope" style={{ minHeight: '100vh' }}>
+      <nav className="form-picker no-print" aria-label="Primary navigation">
+        <div className="picker-inner">
+          <div className="picker-left">
+            <label htmlFor="form-select">Select Form</label>
+            <div className="picker-select-wrap">
+              <select
+                id="form-select"
+                value={isForm ? pathname : ''}
+                onChange={(e) => navigate(e.target.value)}
+              >
+                {!isForm && <option value="" disabled>Select form…</option>}
+                {FORMS.map((f) => (
+                  <option key={f.to} value={f.to}>{f.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="picker-select-icon" size={16} aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="picker-right">
+            <div className="picker-links">
+              <NavLink to={TICKET_ROUTES.track} className={({ isActive }) => (isActive ? 'active' : '')}>
+                Track Request
+              </NavLink>
+            </div>
+          </div>
         </div>
       </nav>
       {isForm && <PhoneContact />}

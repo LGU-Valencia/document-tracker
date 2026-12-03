@@ -5,6 +5,8 @@ export const DEFAULT_CATEGORIES = ['Hardware', 'Software', 'Web']
 
 export const SLIP_STORAGE_KEY = 'itsd-borrow-slip'
 
+export const LETTER_STORAGE_KEY = 'itsd-borrow-request-letter'
+
 /** Printed under "Recommending Approval" on the Borrow Slip. */
 export const SLIP_APPROVER = { name: 'ERLINDA B. SANDIG, MPSM', title: 'ITSD Division Head' }
 

@@ -1,10 +1,16 @@
 import { lookupsApi } from '@/features/ticket/shared/services/lookups.service'
 import { serviceRequestApi } from '@/features/ticket/service-req/services/serviceRequest.service'
 import { rememberRequest } from '@/features/ticket/user/services/myRequests'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_CATEGORIES, FORM_STORAGE_KEY } from '@/features/ticket/shared/constants/defaults'
 import { OFFICES } from '@/features/ticket/shared/constants/offices'
 import { getJson, setJson } from '@/features/ticket/shared/lib/storage'
+import {
+  useFormValidation,
+  validateOptionalContactNumber,
+  validateRequired,
+} from '@/features/ticket/shared/lib/formValidation'
+import type { FieldErrors, ValidationSchema } from '@/features/ticket/shared/lib/formValidation'
 import { emptyForm } from '@/features/ticket/service-req/types/RequestForm'
 import type { RequestForm, SetField } from '@/features/ticket/service-req/types/RequestForm'
 
@@ -13,9 +19,26 @@ function loadForm(): RequestForm {
   return saved ? { ...emptyForm, ...saved } : emptyForm
 }
 
+export type ServiceRequestErrorKey = 'office' | 'contactNumber' | 'name' | 'requestDetails'
+export type ServiceRequestFieldErrors = FieldErrors<ServiceRequestErrorKey>
+
+const SERVICE_REQUEST_SCHEMA: ValidationSchema<RequestForm, ServiceRequestErrorKey> = {
+  office: (f) => validateRequired(f.office, 'Please select an office.'),
+  contactNumber: (f) => validateOptionalContactNumber(f.contactNumber),
+  name: (f) => validateRequired(f.name, 'Please enter the requester name.'),
+  requestDetails: (f) => validateRequired(f.requestDetails, 'Please describe the service request.'),
+}
+
+function isValidatedKey(key: keyof RequestForm): key is ServiceRequestErrorKey {
+  return key === 'office' || key === 'contactNumber' || key === 'name' || key === 'requestDetails'
+}
+
 /** Draft persistence, option loading and submission for the form page. */
 export function useServiceRequestForm() {
   const [form, setForm] = useState<RequestForm>(loadForm)
+  const formRef = useRef(form)
+  formRef.current = form
+
   const [offices, setOffices] = useState<string[]>(OFFICES)
   const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES)
   const [sealMissing, setSealMissing] = useState(false)
@@ -23,7 +46,16 @@ export function useServiceRequestForm() {
   const [submitted, setSubmitted] = useState(false)
   const [ticketNo, setTicketNo] = useState('')
   const [lastInfo, setLastInfo] = useState<{ name: string; office: string } | null>(null)
-  const [error, setError] = useState('')
+  const [apiError, setApiError] = useState('')
+  const [validationError, setValidationError] = useState('')
+
+  const {
+    fieldErrors,
+    validateFieldOnBlur,
+    syncFieldOnChange,
+    validateAll,
+    resetValidation,
+  } = useFormValidation(SERVICE_REQUEST_SCHEMA)
 
   useEffect(() => {
     lookupsApi.listOffices().then((os) => os.length && setOffices(os)).catch(() => {
@@ -38,37 +70,74 @@ export function useServiceRequestForm() {
     setJson(FORM_STORAGE_KEY, form)
   }, [form])
 
-  const set: SetField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
-
-  const handleSubmit = async () => {
-    setSubmitted(false)
-    if (!form.office.trim() || !form.name.trim() || !form.requestDetails.trim()) {
-      setError('Please fill in Office, Name, and Request Details first.')
-      return
+  useEffect(() => {
+    if (validationError && Object.keys(fieldErrors).length === 0) {
+      setValidationError('')
     }
-    setError('')
+  }, [fieldErrors, validationError])
+
+  const set: SetField = (key, value) => {
+    const nextForm = { ...formRef.current, [key]: value }
+    formRef.current = nextForm
+    setForm(nextForm)
+    if (isValidatedKey(key)) {
+      syncFieldOnChange(key, nextForm, { revalidateIfTouched: key === 'office' })
+    }
+  }
+
+  const onBlur = (key: ServiceRequestErrorKey) => {
+    validateFieldOnBlur(key, formRef.current)
+  }
+
+  const handleSubmit = async (): Promise<ServiceRequestFieldErrors | null> => {
+    setSubmitted(false)
+    setApiError('')
+    const current = formRef.current
+    const nextErrors = validateAll(current)
+
+    if (Object.keys(nextErrors).length > 0) {
+      if (nextErrors.office || nextErrors.name || nextErrors.requestDetails) {
+        setValidationError('Please fill in Office, Name, and Request Details first.')
+      } else {
+        setValidationError('Please fix the highlighted field before submitting.')
+      }
+      return nextErrors
+    }
+
+    setValidationError('')
     setSubmitting(true)
     try {
-      const no = await serviceRequestApi.submitRequest(form)
+      const no = await serviceRequestApi.submitRequest(current)
       setTicketNo(no)
-      setLastInfo({ name: form.name, office: form.office })
+      setLastInfo({ name: current.name, office: current.office })
       rememberRequest(no, 'service-request')
+      formRef.current = emptyForm
       setForm(emptyForm)
+      resetValidation()
       setSubmitted(true)
+      return null
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not submit your request. Please try again.')
+      setApiError(e instanceof Error ? e.message : 'Could not submit your request. Please try again.')
+      return null
     } finally {
       setSubmitting(false)
     }
   }
 
   const clearForm = () => {
-    if (window.confirm('Clear every field on this form?')) setForm(emptyForm)
+    if (window.confirm('Clear every field on this form?')) {
+      formRef.current = emptyForm
+      setForm(emptyForm)
+      resetValidation()
+      setValidationError('')
+      setApiError('')
+    }
   }
 
   return {
     form,
     set,
+    onBlur,
     offices,
     categories,
     sealMissing,
@@ -77,7 +146,8 @@ export function useServiceRequestForm() {
     submitted,
     ticketNo,
     lastInfo,
-    error,
+    error: validationError || apiError,
+    fieldErrors,
     handleSubmit,
     clearForm,
   }

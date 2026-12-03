@@ -40,13 +40,18 @@ export function BorrowSlipPrintSheet({ d }: { d: BorrowSlip }) {
   return (
     <div className="paper slip">
       <header className="slip-head">
-        <img src={valenciaSeal} alt="City of Valencia seal" />
+        <img src={valenciaSeal} alt="City Government of Valencia seal" />
         <div className="slip-title">
+          <p>City Government of Valencia</p>
           <p>Information Technology Services Division</p>
           <h1>BORROW SLIP</h1>
         </div>
         <img src={itsdLogo} alt="ITSD logo" />
       </header>
+
+      {d.refNo.trim() && (
+        <p className="slip-ref-line">Reference No.: {d.refNo.trim().toUpperCase()}</p>
+      )}
 
       <Line label="Office:" value={d.office} />
       <Line label="Name:" value={d.name} />
@@ -82,6 +87,11 @@ export function BorrowSlipPrintSheet({ d }: { d: BorrowSlip }) {
         <Line label="Activity:" value={d.activity} />
         <Line label="Date:" value={formatDate(d.activityDate)} />
         <Line label="Purpose:" value={d.purpose} />
+      </div>
+
+      <div className="slip-ack-print">
+        <strong>Acknowledgment:</strong> I acknowledge receipt of the ICT/ITSD equipment listed above in good working
+        condition and assume responsibility for its proper care and prompt return upon completion of the stated activity.
       </div>
 
       <div className="slip-approval">

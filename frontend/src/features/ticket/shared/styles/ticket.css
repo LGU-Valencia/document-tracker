@@ -4,21 +4,21 @@
    ICT/ITSD Service Request Form  -  Facebook-style UI + print preview
    ===================================================================== */
 .ticket-scope {
-  --tk-bg: #F0F2F5;
-  --tk-card: #FFFFFF;
-  --tk-blue: #1877F2;
-  --tk-blue-hover: #166FE5;
-  --tk-blue-soft: #E7F3FF;
-  --tk-green: #42B72A;
-  --tk-text: #050505;
-  --tk-text-2: #65676B;
-  --tk-line: #CED0D4;
-  --tk-line-soft: #E4E6EB;
-  --tk-hover: #F2F2F2;
-  --tk-btn-gray: #E4E6EB;
-  --tk-btn-gray-hover: #D8DADF;
-  --tk-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --tk-font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --tk-bg: #f8fafc;
+  --tk-card: #ffffff;
+  --tk-blue: #0060d0;
+  --tk-blue-hover: #0052b4;
+  --tk-blue-soft: #eff6ff;
+  --tk-green: #059669;
+  --tk-text: #0f172a;
+  --tk-text-2: #64748b;
+  --tk-line: #cbd5e1;
+  --tk-line-soft: #e2e8f0;
+  --tk-hover: #f1f5f9;
+  --tk-btn-gray: #f1f5f9;
+  --tk-btn-gray-hover: #e2e8f0;
+  --tk-shadow: none;
+  --tk-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .ticket-scope * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
   background: var(--tk-bg);
   color: var(--tk-text);
   font-family: var(--tk-font);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 /* ---------- buttons ---------- */
@@ -190,11 +190,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px max(16px, calc((100% - 900px) / 2));
+  padding: 12px max(16px, calc((100% - 960px) / 2));
   background: var(--tk-card);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  border-bottom: 1px solid var(--tk-line-soft);
+}
+.ticket-scope .preview-bar strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tk-text);
 }
 .ticket-scope .preview-bar > div { display: flex; gap: 8px; }
+.ticket-scope .preview-bar .btn.secondary {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+.ticket-scope .preview-bar .btn.secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
 .ticket-scope .preview-scroll { flex: 1; overflow: auto; padding: 20px 12px 40px; }
 
 .ticket-scope .paper {
@@ -311,24 +326,77 @@
 }
 
 /* =====================================================================
-   PAGE TABS  (Service Request Form / Borrow Slip)
+   TOP NAVIGATION BAR (Select Form, Track Request)
    ===================================================================== */
-.ticket-scope .form-picker { background: var(--tk-card); border-bottom: 1px solid var(--tk-line-soft); }
-.ticket-scope .form-picker > div { display: flex; align-items: center; gap: 12px; max-width: 900px; margin: 0 auto; padding: 10px 16px; }
-.ticket-scope .form-picker label { color: var(--tk-text-2); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.ticket-scope .form-picker {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--tk-card);
+  border-bottom: 1px solid var(--tk-line-soft);
+}
+.ticket-scope .form-picker .picker-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+.ticket-scope .form-picker .picker-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ticket-scope .form-picker label {
+  color: #334155;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ticket-scope .picker-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
 .ticket-scope .form-picker select {
+  appearance: none;
+  -webkit-appearance: none;
   font: inherit;
-  font-weight: 600;
-  min-width: 240px;
-  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  height: 36px;
+  min-width: 215px;
+  padding: 0 34px 0 12px;
   border: 1px solid var(--tk-line);
   border-radius: 6px;
   background: var(--tk-card);
   color: var(--tk-text);
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.ticket-scope .form-picker select:hover { background: var(--tk-hover); }
-.ticket-scope .form-picker select:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; }
+.ticket-scope .form-picker select:hover {
+  border-color: #94a3b8;
+  background: var(--tk-bg);
+}
+.ticket-scope .form-picker select:focus {
+  outline: 3px solid rgba(26, 115, 217, 0.3);
+  outline-offset: 0;
+  border-color: #1a73d9;
+}
+.ticket-scope .picker-select-icon {
+  position: absolute;
+  right: 10px;
+  color: var(--tk-text-2);
+  pointer-events: none;
+}
+.ticket-scope .picker-right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
 
 /* =====================================================================
    BORROW SLIP  -  screen form (.slip-sheet)
@@ -405,8 +473,6 @@
 .ticket-scope .slip-caption { margin-bottom: 4px; text-align: center; font-size: 10px; font-weight: 700; }
 
 @media (max-width: 680px) {
-  .ticket-scope .form-picker > div { padding: 10px 8px; }
-  .ticket-scope .form-picker select { flex: 1; min-width: 0; }
   .ticket-scope .slip-grid { grid-template-columns: 1fr; }
   .ticket-scope .slip-sheet .slip-grid > .cell:nth-child(odd) { border-right: 0; }
   .ticket-scope .slip-sheet .head-seal.slip-logos img { width: 64px; height: 64px; }
@@ -422,17 +488,23 @@
 /* =====================================================================
    FORM PICKER (dropdown), STEPS, TRACK, ADMIN
    ===================================================================== */
-.ticket-scope .picker-links { margin-left: auto; display: flex; gap: 4px; }
+.ticket-scope .picker-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .ticket-scope .picker-links a {
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 6px;
-  color: var(--tk-text-2);
-  font-weight: 600;
-  font-size: 0.9rem;
+  color: #334155;
+  font-weight: 500;
+  font-size: 13.5px;
   text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.ticket-scope .picker-links a:hover { background: var(--tk-hover); }
-.ticket-scope .picker-links a.active { color: var(--tk-blue); background: var(--tk-blue-soft); }
+.ticket-scope .picker-links a:hover { background: var(--tk-hover); color: var(--tk-text); }
+.ticket-scope .picker-links a.active { color: var(--tk-blue); background: var(--tk-blue-soft); font-weight: 600; }
+.ticket-scope .picker-links a:focus-visible { outline: 2px solid #1a73d9; outline-offset: 1px; }
 
 .ticket-scope .steps { background: var(--tk-bg); }
 .ticket-scope .steps > div { display: flex; gap: 8px; max-width: 900px; margin: 0 auto; padding: 12px 16px 0; }
@@ -566,8 +638,29 @@
 .ticket-scope .timeline small { margin-left: auto; color: var(--tk-text-2); font-weight: 400; }
 
 @media (max-width: 640px) {
-  .ticket-scope .picker-links { margin-left: 0; width: 100%; }
-  .ticket-scope .form-picker > div { flex-wrap: wrap; }
+  .ticket-scope .form-picker .picker-inner {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px 12px;
+  }
+  .ticket-scope .form-picker .picker-left {
+    flex: 1 1 200px;
+  }
+  .ticket-scope .picker-select-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .ticket-scope .form-picker select {
+    width: 100%;
+    min-width: 0;
+  }
+  .ticket-scope .picker-right {
+    margin-left: auto;
+  }
+  .ticket-scope .picker-links a {
+    padding: 0 10px;
+    font-size: 13.5px;
+  }
   .ticket-scope .ref-row { flex-direction: column; align-items: stretch; padding: 0 12px 10px; }
   .ticket-scope .inline-form input[type="text"] { min-width: 0; flex: 1; }
 }
@@ -1140,153 +1233,13 @@ html.print-stub body { margin: 0 !important; background: #fff !important; }
 .ticket-scope .printer-msg { flex-basis: 100%; text-align: right; color: #B3261E; font-size: 0.74rem; }
 
 /* =====================================================================
-   Appearance switch (sidebar) + DARK MODE for the staff portal
-   Dark colors apply only while <html data-theme="dark"> (set by the portal), and never in print.
-   ===================================================================== */
-.ticket-scope .theme-wrap { margin-top: 12px; }
-.ticket-scope .theme-label { display: block; margin-bottom: 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tk-text-2); }
-.ticket-scope .theme-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border: 1px solid var(--tk-line); border-radius: 10px; background: var(--tk-hover); }
-.ticket-scope .theme-switch button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 4px 6px; border: 0; border-radius: 7px; background: none; color: var(--tk-text-2); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-.ticket-scope .theme-switch button:hover { color: var(--tk-text); }
-.ticket-scope .theme-switch button.on { background: var(--tk-card); color: var(--tk-blue); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18); }
-.ticket-scope .theme-switch button:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 1px; }
-
-@media screen {
-  .ticket-scope[data-theme='dark'] { color-scheme: dark; }
-  .ticket-scope[data-theme='dark'],
-.ticket-scope[data-theme='dark'] .portal,
-.ticket-scope[data-theme='dark'] .portal-login {
-    --tk-bg: #0E1420; --tk-card: #171F2D; --tk-text: #E6EBF2; --tk-text-2: #97A4B6;
-    --tk-line: #2D3B50; --tk-line-soft: #243146; --tk-hover: #1F2A3B;
-    --tk-btn-gray: #263246; --tk-btn-gray-hover: #30405A;
-    --tk-blue: #3B82D6; --tk-blue-hover: #2F70BD; --tk-blue-soft: #1B3354;
-    --tk-navy: #17375F; --tk-navy-2: #2B5A8E;
-    --tk-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  }
-  .ticket-scope[data-theme='dark'] { background: var(--tk-bg); color: var(--tk-text); }
-
-  /* surfaces that were hard-coded white */
-  .ticket-scope[data-theme='dark'] .portal-side,
-.ticket-scope[data-theme='dark'] .portal-top,
-.ticket-scope[data-theme='dark'] .stat-card,
-.ticket-scope[data-theme='dark'] .panel-card,
-.ticket-scope[data-theme='dark'] .portal .panel-head,
-.ticket-scope[data-theme='dark'] .modal,
-.ticket-scope[data-theme='dark'] .menu-btn,
-.ticket-scope[data-theme='dark'] .side-foot .side-user,
-.ticket-scope[data-theme='dark'] .side-signout,
-.ticket-scope[data-theme='dark'] .admin-print select,
-.ticket-scope[data-theme='dark'] .module-switch,
-.ticket-scope[data-theme='dark'] .cam-body { background: var(--tk-card); }
-  .ticket-scope[data-theme='dark'] .portal .admin-actions,
-.ticket-scope[data-theme='dark'] .portal .slip-box,
-.ticket-scope[data-theme='dark'] .portal .users-table th,
-.ticket-scope[data-theme='dark'] .cam-foot { background: var(--tk-hover); }
-  .ticket-scope[data-theme='dark'] .module-switch a:hover { background: var(--tk-hover); }
-  .ticket-scope[data-theme='dark'] .portal .trail li::before { border-color: var(--tk-card); }
-  .ticket-scope[data-theme='dark'] .stat-card strong,
-.ticket-scope[data-theme='dark'] .portal .admin-card > header strong { color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .stat-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
-  .ticket-scope[data-theme='dark'] .portal-side.open { box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
-  .ticket-scope[data-theme='dark'] .side-backdrop { background: rgba(0, 0, 0, 0.6); }
-  .ticket-scope[data-theme='dark'] .modal-backdrop { background: rgba(0, 0, 0, 0.7); }
-  .ticket-scope[data-theme='dark'] .theme-switch button.on { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
-
-  /* Create Account modal */
-  .ticket-scope[data-theme='dark'] .cam-note { color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .cam-field { color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .cam-hint,
-.ticket-scope[data-theme='dark'] .cam-req { color: var(--tk-text-2); }
-  .ticket-scope[data-theme='dark'] .cam-hint.ok { color: #7FD494; }
-  .ticket-scope[data-theme='dark'] .portal .cam-field input[type="text"],
-.ticket-scope[data-theme='dark'] .portal .cam-field input[type="password"],
-.ticket-scope[data-theme='dark'] .portal .cam-field select { background: #121A27; border-color: var(--tk-line); color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .portal .cam-field input:focus,
-.ticket-scope[data-theme='dark'] .portal .cam-field select:focus { background: #0E1420; box-shadow: 0 0 0 3px rgba(59, 130, 214, 0.35); }
-  .ticket-scope[data-theme='dark'] .portal .cam-field select:disabled { background: var(--tk-hover); color: var(--tk-text-2); }
-  .ticket-scope[data-theme='dark'] .portal .cam-field input::placeholder { color: #6E7C90; }
-  .ticket-scope[data-theme='dark'] .cam-eye:hover { background: #24426B; }
-
-  /* alerts, badges, status pills */
-  .ticket-scope[data-theme='dark'] .banner { background: #3A3015; color: #F2D675; }
-  .ticket-scope[data-theme='dark'] .banner.bad { background: #3B1C1C; color: #F6A6A0; }
-  .ticket-scope[data-theme='dark'] .badge { background: var(--tk-btn-gray); color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .badge-pending { background: #3A3015; color: #F2D675; }
-  .ticket-scope[data-theme='dark'] .badge-accepted,
-.ticket-scope[data-theme='dark'] .badge-assigned,
-.ticket-scope[data-theme='dark'] .badge-slip_submitted { background: var(--tk-blue-soft); color: #8DBBF2; }
-  .ticket-scope[data-theme='dark'] .badge-in_progress,
-.ticket-scope[data-theme='dark'] .badge-released { background: #2C2250; color: #C7B2FF; }
-  .ticket-scope[data-theme='dark'] .badge-completed,
-.ticket-scope[data-theme='dark'] .badge-returned,
-.ticket-scope[data-theme='dark'] .badge-client_signed,
-.ticket-scope[data-theme='dark'] .badge-received { background: #17351F; color: #8FD99A; }
-  .ticket-scope[data-theme='dark'] .badge-rejected { background: #3B1C1C; color: #F6A6A0; }
-  .ticket-scope[data-theme='dark'] .online { background: #14341F; color: #7FD494; }
-  .ticket-scope[data-theme='dark'] .online.off { background: #3B1C1C; color: #F6A6A0; }
-  .ticket-scope[data-theme='dark'] .trail .bad { color: #F6A6A0; }
-  .ticket-scope[data-theme='dark'] .printer-btn.on { background: #14341F; color: #7FD494; }
-  .ticket-scope[data-theme='dark'] .printer-btn.on:hover:not(:disabled) { background: #1B4529; }
-  .ticket-scope[data-theme='dark'] .printer-btn.on .nav-icon { color: #7FD494; }
-  .ticket-scope[data-theme='dark'] .printer-msg { color: #F6A6A0; }
-
-  /* loading screens while the portal is open */
-  .ticket-scope[data-theme='dark'] .busy-overlay { background: rgba(14, 20, 32, 0.82); }
-  .ticket-scope[data-theme='dark'] .splash { background: radial-gradient(circle at 50% 42%, #1B2638 0%, #121A27 55%, #0E1420 100%); }
-  .ticket-scope[data-theme='dark'] .ll-title { color: #C9D8F2; }
-  .ticket-scope[data-theme='dark'] .ll-sub,
-.ticket-scope[data-theme='dark'] .ll-label { color: var(--tk-text-2); }
-}
-
-/* ---- Theme switch: compact version (public pages + login) ---- */
-.ticket-scope .theme-wrap.compact { margin-top: 0; }
-.ticket-scope .theme-switch.compact { display: inline-grid; grid-template-columns: repeat(3, 34px); }
-.ticket-scope .theme-switch.compact button { min-height: 30px; padding: 4px; }
-.ticket-scope .theme-switch.compact button span { display: none; }
-.ticket-scope .form-picker .theme-wrap { flex: none; }
-.ticket-scope .theme-float { position: fixed; top: 12px; right: 12px; z-index: 5; }
-.ticket-scope .theme-float .theme-switch { background: rgba(255, 255, 255, 0.92); border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
-@media (max-width: 525px) { .ticket-scope .form-picker .theme-wrap { margin-left: auto; } }
-
-/* ---- DARK MODE: public forms, tracking page and staff login ---- */
-@media screen {
-  .ticket-scope[data-theme='dark'] .submit-ok { background: #14341F; color: #7FD494; }
-  .ticket-scope[data-theme='dark'] .submit-err { background: #3B1C1C; color: #F6A6A0; }
-  .ticket-scope[data-theme='dark'] .sheet input:hover,
-.ticket-scope[data-theme='dark'] .sheet select:hover,
-.ticket-scope[data-theme='dark'] .sheet textarea:hover { border-color: #4A5B75; }
-  .ticket-scope[data-theme='dark'] .sheet input,
-.ticket-scope[data-theme='dark'] .sheet select,
-.ticket-scope[data-theme='dark'] .sheet textarea { background: #121A27; }
-  .ticket-scope[data-theme='dark'] .sheet input::placeholder,
-.ticket-scope[data-theme='dark'] .sheet textarea::placeholder { color: #6E7C90; }
-  .ticket-scope[data-theme='dark'] .print-bar select,
-.ticket-scope[data-theme='dark'] .submit-extra,
-.ticket-scope[data-theme='dark'] .form-picker select { background: var(--tk-card); color: var(--tk-text); }
-  .ticket-scope[data-theme='dark'] .seal-fallback { border-color: #4A5B75; }
-  .ticket-scope[data-theme='dark'] .preview-overlay { background: rgba(0, 0, 0, 0.88); }
-  .ticket-scope[data-theme='dark'] .phone-contact { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
-
-  /* staff login: same photo, darker tint and a dark glass card */
-  .ticket-scope[data-theme='dark'] .portal-login {
-    background: linear-gradient(rgba(6, 12, 24, 0.8), rgba(6, 12, 24, 0.88)), url('/musuan.jpg') center / cover no-repeat;
-  }
-  .ticket-scope[data-theme='dark'] .portal-login .admin-card.login { background: rgba(14, 20, 32, 0.68); border-color: rgba(255, 255, 255, 0.16); }
-  .ticket-scope[data-theme='dark'] .portal-login .admin-card.login input[type="text"],
-.ticket-scope[data-theme='dark'] .portal-login .admin-card.login input[type="password"] { background: rgba(10, 16, 28, 0.8); color: var(--tk-text); border-color: rgba(255, 255, 255, 0.18); }
-  .ticket-scope[data-theme='dark'] .theme-float .theme-switch { background: rgba(23, 31, 45, 0.92); border-color: rgba(255, 255, 255, 0.16); }
-}
-
-/* =====================================================================
    Embedded in CityDocs DMS (staff pages render inside the DMS shell)
    ===================================================================== */
 .ticket-scope.ticket-embedded { background: transparent; min-height: 0; }
-.ticket-scope.ticket-embedded[data-theme='dark'] { background: var(--tk-bg); padding: 16px; border-radius: 12px; }
 .ticket-scope.ticket-embedded .portal { display: block; min-height: 0; background: transparent; }
 .ticket-scope.ticket-embedded .portal-main { display: block; }
 .ticket-scope.ticket-embedded .portal-body { max-width: none; padding: 0; }
 .ticket-scope.ticket-embedded .portal-login { min-height: 70vh; border-radius: 12px; }
-.ticket-scope .theme-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
 .ticket-scope .staff-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   margin-bottom: 18px; padding: 10px 14px;
@@ -1297,10 +1250,6 @@ html.print-stub body { margin: 0 !important; background: #fff !important; }
 .ticket-scope .staff-bar .who small { color: var(--tk-text-2); }
 .ticket-scope .staff-bar .online { font-size: 0.78rem; font-weight: 600; color: #1a7f37; }
 .ticket-scope .staff-bar .online.off { color: #b42318; }
-@media screen {
-  .ticket-scope[data-theme='dark'] .staff-bar { background: var(--tk-card); }
-  .ticket-scope[data-theme='dark'] .staff-bar .online { color: #7FD494; }
-}
 
 /* Print ticket controls (58 mm / QR / Connect / Print ticket) on the requester pages. */
 .ticket-scope .submit-extra .admin-print,
