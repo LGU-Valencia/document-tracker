@@ -10,3 +10,7 @@ node_modules/
 # Vite cache
 .vite/
 **/.vite/
+
+# Local configuration files
+frontend/vite.config.ts
+mcp-server/.env.example
