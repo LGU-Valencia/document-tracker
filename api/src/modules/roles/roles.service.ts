@@ -44,6 +44,7 @@ export const PERMISSION_CATALOG: string[] = [
   'settings.view', 'settings.edit',
   'audit.view',
   'backup.view', 'backup.create', 'backup.restore',
+  'ticketing.priority.manage',
 ];
 
 // Present in catalog for forward compatibility, but not assignable/operational.
@@ -92,6 +93,7 @@ export const PERMISSION_MODULES: Array<{ module: string; permissions: Permission
  * Any role not in the allowlist is rejected on write and cannot be granted via UI.
  */
 export const ROLE_RESTRICTED_PERMISSIONS: Record<string, Role[]> = {
+  'ticketing.priority.manage': [Role.SYSTEM_ADMIN, Role.OFFICE_ADMIN, Role.SUPERVISOR],
   'tracking.view': [Role.SYSTEM_ADMIN, Role.OFFICE_ADMIN],
   'archive.view': [Role.SYSTEM_ADMIN, Role.OFFICE_ADMIN],
   'audit.view': [Role.SYSTEM_ADMIN, Role.OFFICE_ADMIN],
@@ -161,7 +163,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, string[]> = {
     'inbox.view',
   ],
   TECHNICIAN: ['dashboard.view'],
-  SUPERVISOR: ['dashboard.view'],
+  SUPERVISOR: ['dashboard.view', 'ticketing.priority.manage'],
 };
 
 const ROLE_DEFINITIONS: Record<Role, { name: string; description: string }> = {

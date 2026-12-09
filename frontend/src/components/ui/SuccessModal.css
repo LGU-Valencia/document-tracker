@@ -1,0 +1,204 @@
+/* Animated success confirmation modal (government-enterprise style). */
+
+.success-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.success-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  animation: success-pop 0.25s ease-out;
+  overflow: hidden;
+}
+
+@keyframes success-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.success-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  color: #94a3b8;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+}
+.success-modal-close:hover {
+  color: #334155;
+  background: #f1f5f9;
+}
+
+/* --- Animated checkmark --- */
+.success-check {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto 1.25rem;
+}
+
+.success-check svg {
+  width: 100%;
+  height: 100%;
+}
+
+.success-check-track {
+  stroke: #d1fae5;
+  stroke-width: 3;
+}
+
+.success-check-draw {
+  stroke: #10b981;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: success-draw-circle 0.6s ease-out forwards;
+}
+
+.success-check-mark {
+  stroke: #10b981;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: success-draw-mark 0.35s 0.45s ease-out forwards;
+}
+
+@keyframes success-draw-circle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes success-draw-mark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- Subtle confetti --- */
+.success-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 8%;
+  left: calc(var(--i) / 18 * 100%);
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: hsl(calc(var(--i) * 24) 70% 55%);
+  opacity: 0;
+  animation: confetti-fall 1.6s ease-out calc(var(--i) * 0.02s) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(140px) rotate(360deg);
+  }
+}
+
+/* --- Typography & layout --- */
+.success-modal-title {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.success-modal-message {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.success-ref-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.success-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.625rem;
+}
+
+.success-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.success-modal-track {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 0.375rem;
+  background: #0369a1;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.success-modal-track:hover {
+  background: #075985;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-check-draw,
+  .success-check-mark {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .confetti-piece {
+    animation: none;
+    opacity: 0;
+  }
+  .success-modal-card {
+    animation: none;
+  }
+}

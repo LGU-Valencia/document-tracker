@@ -10,11 +10,13 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { CopyRefButton } from '@/components/ui/CopyRefButton';
 import { Dropdown, type DropdownItem } from '@/components/ui/Dropdown';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
 import { ticketingApi, type BorrowRow } from '../api/ticketingApi';
+import { useTicketStream } from '../hooks/useTicketStream';
 import { BR_STATUS, Field, PrintTicketDialog, StatusPill, TimelineRow, formatDate, useBusy } from '../components/ticketingUi';
 
 type Dialog =
@@ -62,6 +64,11 @@ export function BorrowSlipsPage() {
     if (params.get('new')) { setDialog({ kind: 'create' }); setParams({}, { replace: true }); }
   }, [params, setParams]);
 
+  // Live updates: reload the list when a ticketing event arrives for this user.
+  useTicketStream({
+    onEvent: () => { void load(); },
+  });
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const match = FILTERS.find(f => f.value === status)?.match ?? (() => true);
@@ -87,10 +94,6 @@ export function BorrowSlipsPage() {
 
   const menu = (r: BorrowRow): DropdownItem[] => {
     const items: DropdownItem[] = [{ id: 'view', label: 'View details', icon: <Eye className="h-4 w-4" />, onClick: () => setDialog({ kind: 'view', row: r }) }];
-    if (r.status === 'pending') items.push({ id: 'accept', label: 'Accept request letter', icon: <ClipboardCheck className="h-4 w-4" />, onClick: () => void quick(r, 'accept', 'Request letter accepted.') });
-    if (r.status === 'slip_submitted') items.push({ id: 'release', label: 'Release item', icon: <PackageOpen className="h-4 w-4" />, onClick: () => void quick(r, 'release', 'Item released.') });
-    if (r.status === 'released') items.push({ id: 'return', label: 'Mark as returned', icon: <PackageCheck className="h-4 w-4" />, onClick: () => void quick(r, 'return', 'Item returned.') });
-    if (['returned', 'client_signed'].includes(r.status)) items.push({ id: 'sign', label: 'Sign as receiver', icon: <PenLine className="h-4 w-4" />, onClick: () => void quick(r, 'sign', 'Borrow slip completed.') });
     items.push({ id: 'print', label: 'Print ticket', icon: <Printer className="h-4 w-4" />, onClick: () => setDialog({ kind: 'print', row: r }) });
     if (['pending', 'accepted'].includes(r.status)) items.push({ id: 'reject', label: 'Reject request', icon: <XCircle className="h-4 w-4" />, destructive: true, onClick: () => setDialog({ kind: 'reject', row: r }) });
     return items;
@@ -130,7 +133,62 @@ export function BorrowSlipsPage() {
             { key: 'act', header: <>Actual<br />Return</>, cell: r => <span className="text-xs text-slate-600 whitespace-nowrap">{formatDate(r.returnedAt)}</span> },
             { key: 'st', header: 'Status', cell: r => <StatusPill map={BR_STATUS} status={r.status} overdue={r.overdue} /> },
             { key: 'actions', header: 'Actions', align: 'center', cell: r => (
-              <Dropdown trigger={<span className="inline-flex rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Actions"><MoreVertical className="h-4 w-4" /></span>} items={menu(r)} />
+              <div className="flex items-center justify-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setDialog({ kind: 'view', row: r })}
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
+                  title="View details"
+                  aria-label={`View ${r.refNo}`}
+                >
+                  <Eye className="h-4 w-4" />
+                </button>
+                {r.status === 'pending' && (
+                  <button
+                    type="button"
+                    onClick={() => void quick(r, 'accept', 'Request letter accepted.')}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-700"
+                    title="Accept request letter"
+                    aria-label={`Accept ${r.refNo}`}
+                  >
+                    <ClipboardCheck className="h-4 w-4" />
+                  </button>
+                )}
+                {r.status === 'slip_submitted' && (
+                  <button
+                    type="button"
+                    onClick={() => void quick(r, 'release', 'Item released.')}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                    title="Release item"
+                    aria-label={`Release ${r.refNo}`}
+                  >
+                    <PackageOpen className="h-4 w-4" />
+                  </button>
+                )}
+                {r.status === 'released' && (
+                  <button
+                    type="button"
+                    onClick={() => void quick(r, 'return', 'Item returned.')}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-700"
+                    title="Mark as returned"
+                    aria-label={`Mark ${r.refNo} as returned`}
+                  >
+                    <PackageCheck className="h-4 w-4" />
+                  </button>
+                )}
+                {['returned', 'client_signed'].includes(r.status) && (
+                  <button
+                    type="button"
+                    onClick={() => void quick(r, 'sign', 'Borrow slip completed.')}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-teal-700"
+                    title="Sign as receiver"
+                    aria-label={`Sign ${r.refNo}`}
+                  >
+                    <PenLine className="h-4 w-4" />
+                  </button>
+                )}
+                <Dropdown trigger={<span className="inline-flex rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="More actions"><MoreVertical className="h-4 w-4" /></span>} items={menu(r)} />
+              </div>
             ) },
           ]}
         />
@@ -157,7 +215,7 @@ export function BorrowSlipsPage() {
 
 function ViewDialog({ row, onClose }: { row: BorrowRow; onClose: () => void }) {
   return (
-    <Modal open onClose={onClose} size="lg" title={row.refNo} description="Borrow slip details" footer={<Button variant="outline" onClick={onClose}>Close</Button>}>
+    <Modal open onClose={onClose} size="lg" title={<span className="inline-flex items-center gap-2">{row.refNo}<CopyRefButton value={row.refNo} /></span>} description="Borrow slip details" footer={<Button variant="outline" onClick={onClose}>Close</Button>}>
       <div className="mb-4"><StatusPill map={BR_STATUS} status={row.status} overdue={row.overdue} /></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Borrower">{row.name}</Field>

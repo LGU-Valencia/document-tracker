@@ -6,6 +6,8 @@ import { PrintSheet } from '@/features/ticket/service-req/components/PrintSheet'
 import { focusFirstInvalidField } from '@/features/ticket/shared/lib/formValidation'
 import { useServiceRequestForm } from '@/features/ticket/service-req/hooks/useServiceRequestForm'
 import type { ServiceRequestErrorKey } from '@/features/ticket/service-req/hooks/useServiceRequestForm'
+import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { SuccessModal } from '@/components/ui/SuccessModal'
 import valenciaLogo from '@/features/ticket/shared/assets/valencia-logo.jpg'
 import '@/features/ticket/service-req/styles/serviceRequestForm.css'
 
@@ -13,19 +15,31 @@ export function ServiceRequestFormPage() {
   const {
     form, set, onBlur, offices, categories, sealMissing, onSealError,
     submitting, submitted, ticketNo, error, fieldErrors,
-    handleSubmit, clearForm,
+    handleSubmit, confirmSubmit, resetSubmitted, clearForm,
   } = useServiceRequestForm()
   const [previewing, setPreviewing] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const idPrefix = useId()
   const fieldId = (name: string) => `${idPrefix}-${name}`
 
   const onFormSubmit = async () => {
     const errors = await handleSubmit()
+    if (errors) {
+      // Validation failed — highlight the first invalid field and stay on the form.
+      const order: ServiceRequestErrorKey[] = ['office', 'contactNumber', 'name', 'requestDetails']
+      const invalidIds = order.filter((k) => Boolean(errors[k])).map((k) => fieldId(k))
+      focusFirstInvalidField(invalidIds)
+      return
+    }
+    // Validation passed — open the confirmation modal instead of submitting directly.
+    setConfirmOpen(true)
+  }
+
+  const onConfirmSubmit = async () => {
+    const errors = await confirmSubmit()
     if (!errors) return
-    const order: ServiceRequestErrorKey[] = ['office', 'contactNumber', 'name', 'requestDetails']
-    const invalidIds = order.filter((k) => Boolean(errors[k])).map((k) => fieldId(k))
-    focusFirstInvalidField(invalidIds)
+    setConfirmOpen(false)
   }
 
   return (
@@ -387,8 +401,7 @@ export function ServiceRequestFormPage() {
 
           </div>
 
-          {/* Fixed Bottom Form Action Bar */}
-          <footer className="srf-actions-sticky no-print">
+          {/* Fixed Bottom Form Action Bar */}          <footer className="srf-actions-sticky no-print">
             <div className="srf-actions-inner">
               <div className="srf-actions-secondary">
                 <button
@@ -427,6 +440,26 @@ export function ServiceRequestFormPage() {
       )}
 
       {previewing && <PrintPreview form={form} onClose={() => setPreviewing(false)} />}
+
+      {/* Confirmation before the real submit */}
+      <ConfirmModal
+        open={confirmOpen}
+        title="Submit this service request?"
+        description={<>You are submitting this ICT/ITSD service request to <strong>{form.office || 'your office'}</strong> for <strong>{form.name || 'the requester'}</strong>. ICT/ITSD will review it and assign a technician.</>}
+        confirmLabel="Submit request"
+        cancelLabel="Keep editing"
+        busy={submitting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => void onConfirmSubmit()}
+      />
+
+      {/* Large animated success confirmation shown only after the API confirms */}
+      <SuccessModal
+        open={submitted}
+        refNo={ticketNo}
+        kind="service-request"
+        onClose={resetSubmitted}
+      />
     </>
   )
 }

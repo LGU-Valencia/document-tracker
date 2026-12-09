@@ -5,6 +5,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { Avatar } from '@/components/ui/Avatar';
 import { Dropdown } from '@/components/ui/Dropdown';
+import { ModuleSwitch } from '@/components/layout/ModuleSwitch';
 import { ROLE_LABELS, ALL_ROLES, ROLE_SHORT_LABELS } from '@/constants';
 import { useOfficeLookup } from '@/hooks/useLookups';
 import { useRecentNotifications } from '@/features/notifications/hooks/useRecentNotifications';
@@ -105,6 +106,8 @@ export function Header({ onMenuClick }: HeaderProps) {
         >
           <Search className="w-5 h-5" />
         </button>
+
+        <ModuleSwitch />
 
         <button
           type="button"

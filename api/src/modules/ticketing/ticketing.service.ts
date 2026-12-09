@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   DEFAULT_CATEGORIES, EQUIPMENT_KEYS, PRIORITIES, bool, dateOnly, iso, isoDate, makeRef, requireStr, str, todayUtc,
 } from './ticketing.util';
@@ -14,7 +15,40 @@ export const BR_STATUSES = ['pending', 'accepted', 'slip_submitted', 'released',
 
 @Injectable()
 export class TicketingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  /** Fire-and-forget notification. Never blocks or fails the workflow. */
+  private notify(userId: string | null | undefined, title: string, message: string, link = '/ticketing/dashboard'): void {
+    if (!userId) return;
+    void this.notifications
+      .create({ userId, type: 'system', title, message, link })
+      .catch(() => undefined);
+  }
+
+  /** Notify all relevant staff about a new request (system admins, office admins, supervisors). */
+  private async notifyNewRequest(kind: string, refNo: string, byName: string): Promise<void> {
+    const users = await this.prisma.user.findMany({
+      where: { status: 'ACTIVE', role: { in: ['SYSTEM_ADMIN', 'OFFICE_ADMIN', 'SUPERVISOR'] } },
+      select: { id: true },
+    });
+    const title = kind === 'service-request' ? 'New service request' : 'New borrow request';
+    const message = `${refNo} was submitted by ${byName}.`;
+    for (const u of users) this.notify(u.id, title, message);
+  }
+
+  /** Notify all relevant staff (including technicians) that a ticket needs attention. */
+  private async notifyStatusChange(kind: string, refNo: string, statusLabel: string, byName: string): Promise<void> {
+    const users = await this.prisma.user.findMany({
+      where: { status: 'ACTIVE', role: { in: ['SYSTEM_ADMIN', 'OFFICE_ADMIN', 'SUPERVISOR', 'TECHNICIAN'] } },
+      select: { id: true },
+    });
+    const title = kind === 'service-request' ? 'Service request updated' : 'Borrow request updated';
+    const message = `${refNo} is now "${statusLabel}" (by ${byName}).`;
+    for (const u of users) this.notify(u.id, title, message);
+  }
 
   private get sr(): any { return (this.prisma as any).ticketServiceRequest; }
   private get br(): any { return (this.prisma as any).ticketBorrowRequest; }
@@ -107,6 +141,7 @@ export class TicketingService {
       await this.sr.create({ data: { ...data, ticketNo: retry, status: 'pending' } });
       return { ticketNo: retry };
     }
+    void this.notifyNewRequest('service-request', ticketNo, data.name ?? 'a requester');
     return { ticketNo };
   }
 
@@ -117,6 +152,7 @@ export class TicketingService {
     const row = await this.sr.create({
       data: { ...data, ticketNo, status: 'accepted', acceptedAt: new Date(), acceptedBy: actor.name, createdByUserId: actor.id },
     });
+    void this.notifyNewRequest('service-request', ticketNo, actor.name);
     return this.srRow(row);
   }
 
@@ -185,7 +221,27 @@ export class TicketingService {
       default:
         throw new BadRequestException('Unknown action.');
     }
-    return this.srRow(await this.sr.update({ where: { id }, data }));
+    const updated = await this.sr.update({ where: { id }, data });
+    void this.notifyStatusChange('service-request', updated.ticketNo, updated.status, actor.name);
+    return this.srRow(updated);
+  }
+
+  /**
+   * Authorized staff change a ticket's priority (dedicated endpoint guarded by
+   * the ticketing.priority.manage permission). The public requester can never
+   * reach this method.
+   */
+  async setServicePriority(id: string, priorityRaw: unknown, actor: Actor) {
+    const priority = str(priorityRaw, 20);
+    if (!priority || !PRIORITIES.includes(priority as (typeof PRIORITIES)[number])) {
+      throw new BadRequestException('Priority must be one of low, medium, high, urgent.');
+    }
+    const row = await this.sr.findUnique({ where: { id } });
+    if (!row) throw new NotFoundException('Service request not found.');
+    if (row.priority === priority) return this.srRow(row);
+    const updated = await this.sr.update({ where: { id }, data: { priority } });
+    void this.notifyStatusChange('service-request', updated.ticketNo, `priority ${priority}`, actor.name);
+    return this.srRow(updated);
   }
 
   private srRow(r: any) {
@@ -248,6 +304,7 @@ export class TicketingService {
       await this.br.create({ data: { ...data, refNo: retry, status: 'pending' } });
       return { refNo: retry };
     }
+    void this.notifyNewRequest('borrow-request', refNo, data.name ?? 'a requester');
     return { refNo };
   }
 
@@ -260,6 +317,7 @@ export class TicketingService {
     if (row.status === 'rejected') throw new ConflictException('That request letter was rejected.');
     if (row.status !== 'accepted') throw new ConflictException('A borrow slip was already submitted for this request.');
     await this.br.update({ where: { id: row.id }, data: { ...this.slipData(body), status: 'slip_submitted', slipSubmittedAt: new Date() } });
+    void this.notifyStatusChange('borrow-slip', row.refNo, 'slip_submitted', row.name ?? 'the borrower');
   }
 
   private slipData(body: Record<string, any>) {
@@ -350,7 +408,9 @@ export class TicketingService {
       default:
         throw new BadRequestException('Unknown action.');
     }
-    return this.brRow(await this.br.update({ where: { id }, data }));
+    const updated = await this.br.update({ where: { id }, data });
+    void this.notifyStatusChange('borrow-slip', updated.refNo, updated.status, actor.name);
+    return this.brRow(updated);
   }
 
   /** "Overdue" is not stored: it is a released item whose return date has passed. */

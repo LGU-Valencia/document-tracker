@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Eye, MoreVertical, Play, Plus, Printer, RotateCcw, UserPlus, XCircle, ClipboardCheck } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Eye, MoreVertical, Play, Plus, Printer, RotateCcw, UserPlus, XCircle } from 'lucide-react';
 import { useAuth } from '@/features/authentication/hooks/useAuth';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -10,11 +10,13 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { CopyRefButton } from '@/components/ui/CopyRefButton';
 import { Dropdown, type DropdownItem } from '@/components/ui/Dropdown';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
 import { ticketingApi, type Priority, type ServiceRow } from '../api/ticketingApi';
+import { useTicketStream } from '../hooks/useTicketStream';
 import {
   Field, PRIORITY_OPTIONS, PriorityBadge, PrintTicketDialog, SR_STATUS, StatusPill, TimelineRow, formatDate, useBusy,
 } from '../components/ticketingUi';
@@ -30,8 +32,9 @@ const STATUS_FILTERS = [
 ];
 
 export function ServiceRequestsPage() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const isAdmin = user?.role === 'system_admin';
+  const canManagePriority = hasPermission('ticketing.priority.manage');
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [rows, setRows] = useState<ServiceRow[]>([]);
@@ -55,6 +58,11 @@ export function ServiceRequestsPage() {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+
+  // Live updates: reload the list when a ticketing event arrives for this user.
+  useTicketStream({
+    onEvent: () => { void load(); },
+  });
 
   // "New Request" on the dashboard opens the create dialog.
   useEffect(() => {
@@ -88,20 +96,18 @@ export function ServiceRequestsPage() {
     setDialog(null);
   };
 
+  const quick = async (r: ServiceRow, action: string, msg: string) => {
+    try { done(msg, await ticketingApi.serviceAction(r.id, action)); }
+    catch (e) { toast.error('Could not update', e instanceof Error ? e.message : undefined); }
+  };
+
   const menu = (r: ServiceRow): DropdownItem[] => {
     const items: DropdownItem[] = [{ id: 'view', label: 'View details', icon: <Eye className="h-4 w-4" />, onClick: () => setDialog({ kind: 'view', row: r }) }];
     if (r.status === 'pending') items.push({ id: 'accept', label: 'Accept request', icon: <ClipboardCheck className="h-4 w-4" />, onClick: () => setDialog({ kind: 'accept', row: r }) });
     if (['accepted', 'assigned'].includes(r.status)) items.push({ id: 'assign', label: r.status === 'assigned' ? 'Reassign technician' : 'Assign technician', icon: <UserPlus className="h-4 w-4" />, onClick: () => setDialog({ kind: 'assign', row: r }) });
-    if (r.status === 'assigned') items.push({ id: 'start', label: 'Start work', icon: <Play className="h-4 w-4" />, onClick: () => void quick(r, 'start', 'Work started.') });
-    if (['accepted', 'assigned', 'in_progress'].includes(r.status)) items.push({ id: 'complete', label: 'Mark completed', icon: <CheckCircle2 className="h-4 w-4" />, onClick: () => setDialog({ kind: 'complete', row: r }) });
-    items.push({ id: 'print', label: 'Print ticket', icon: <Printer className="h-4 w-4" />, onClick: () => setDialog({ kind: 'print', row: r }), divider: false });
+    items.push({ id: 'print', label: 'Print ticket', icon: <Printer className="h-4 w-4" />, onClick: () => setDialog({ kind: 'print', row: r }) });
     if (['pending', 'accepted'].includes(r.status)) items.push({ id: 'reject', label: 'Reject request', icon: <XCircle className="h-4 w-4" />, destructive: true, onClick: () => setDialog({ kind: 'reject', row: r }) });
     return items;
-  };
-
-  const quick = async (r: ServiceRow, action: string, msg: string) => {
-    try { done(msg, await ticketingApi.serviceAction(r.id, action)); }
-    catch (e) { toast.error('Could not update', e instanceof Error ? e.message : undefined); }
   };
 
   return (
@@ -134,12 +140,90 @@ export function ServiceRequestsPage() {
             { key: 'ref', header: 'Reference', cell: r => <span className="font-mono text-xs font-semibold text-brand-700" title={r.ticketNo}>{r.ticketNo.split('-').slice(0, 3).join('-')}</span> },
             { key: 'who', header: 'Requester / Office', cell: r => <div><p className="font-medium text-slate-900">{r.name}</p><p className="text-xs text-slate-500">{r.office}</p></div> },
             { key: 'svc', header: 'Service / Description', cell: r => <div className="max-w-xs"><p className="font-medium text-slate-900">{r.category || 'Service request'}</p><p className="text-xs text-slate-500 line-clamp-1">{r.requestDetails}</p></div> },
-            { key: 'prio', header: 'Priority', cell: r => <PriorityBadge priority={r.priority} /> },
+            { key: 'prio', header: 'Priority', cell: r => (
+              <div className="inline-flex items-center gap-1.5">
+                <PriorityBadge priority={r.priority} />
+                {canManagePriority && ['pending', 'accepted', 'assigned', 'in_progress'].includes(r.status) && (
+                  <span className="relative inline-block">
+                    <Select
+                      aria-label={`Change priority for ${r.ticketNo}`}
+                      value={r.priority}
+                      onChange={e => {
+                        const next = e.target.value as Priority;
+                        if (next !== r.priority) {
+                          void ticketingApi.setServicePriority(r.id, next)
+                            .then(u => { toast.success('Priority updated.'); setRows(prev => prev.map(x => (x.id === u.id ? u : x))); })
+                            .catch(err => toast.error('Could not update priority', err instanceof Error ? err.message : undefined));
+                        }
+                      }}
+                      options={PRIORITY_OPTIONS}
+                      className="h-7 w-[7.5rem] text-xs [&>select]:py-0"
+                      onClick={e => e.stopPropagation()}
+                    />
+                  </span>
+                )}
+              </div>
+            ) },
             { key: 'st', header: 'Status', cell: r => <StatusPill map={SR_STATUS} status={r.status} /> },
             { key: 'to', header: 'Assigned To', cell: r => <span className="text-slate-700">{r.technicianName || 'Unassigned'}</span> },
             { key: 'date', header: <>Date<br />Requested</>, sortable: true, cell: r => <span className="text-xs text-slate-600 whitespace-nowrap">{formatDate(r.createdAt)}</span> },
             { key: 'act', header: 'Actions', align: 'center', cell: r => (
-              <Dropdown trigger={<span className="inline-flex rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Actions"><MoreVertical className="h-4 w-4" /></span>} items={menu(r)} />
+              <div className="flex items-center justify-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setDialog({ kind: 'view', row: r })}
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
+                  title="View details"
+                  aria-label={`View ${r.ticketNo}`}
+                >
+                  <Eye className="h-4 w-4" />
+                </button>
+                {r.status === 'pending' && (
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ kind: 'accept', row: r })}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-700"
+                    title="Accept request"
+                    aria-label={`Accept ${r.ticketNo}`}
+                  >
+                    <ClipboardCheck className="h-4 w-4" />
+                  </button>
+                )}
+                {['accepted', 'assigned'].includes(r.status) && (
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ kind: 'assign', row: r })}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-700"
+                    title={r.status === 'assigned' ? 'Reassign technician' : 'Assign technician'}
+                    aria-label={`Assign technician for ${r.ticketNo}`}
+                  >
+                    <UserPlus className="h-4 w-4" />
+                  </button>
+                )}
+                {r.status === 'assigned' && (
+                  <button
+                    type="button"
+                    onClick={() => void quick(r, 'start', 'Work started.')}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                    title="Start work"
+                    aria-label={`Start work on ${r.ticketNo}`}
+                  >
+                    <Play className="h-4 w-4" />
+                  </button>
+                )}
+                {['accepted', 'assigned', 'in_progress'].includes(r.status) && (
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ kind: 'complete', row: r })}
+                    className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-700"
+                    title="Mark completed"
+                    aria-label={`Complete ${r.ticketNo}`}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                  </button>
+                )}
+                <Dropdown trigger={<span className="inline-flex rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="More actions"><MoreVertical className="h-4 w-4" /></span>} items={menu(r)} />
+              </div>
             ) },
           ]}
         />
@@ -170,7 +254,7 @@ export function ServiceRequestsPage() {
 // ------------------------------------------------------------------ dialogs
 function ViewDialog({ row, onClose }: { row: ServiceRow; onClose: () => void }) {
   return (
-    <Modal open onClose={onClose} size="lg" title={row.ticketNo} description="Service request details" footer={<Button variant="outline" onClick={onClose}>Close</Button>}>
+    <Modal open onClose={onClose} size="lg" title={<span className="inline-flex items-center gap-2">{row.ticketNo}<CopyRefButton value={row.ticketNo} /></span>} description="Service request details" footer={<Button variant="outline" onClick={onClose}>Close</Button>}>
       <div className="mb-4 flex flex-wrap items-center gap-2"><StatusPill map={SR_STATUS} status={row.status} /><PriorityBadge priority={row.priority} /></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Office">{row.office}</Field>
@@ -215,11 +299,9 @@ function ActionModal(props: { title: string; description?: string; submitLabel: 
 function AcceptDialog({ row, onClose, onDone }: { row: ServiceRow; onClose: () => void; onDone: (u: ServiceRow) => void }) {
   const { busy, error, run } = useBusy();
   const [diagnosis, setDiagnosis] = useState('');
-  const [priority, setPriority] = useState<Priority>(row.priority);
   return (
     <ActionModal title="Accept request" description={`${row.ticketNo} · ${row.name}`} submitLabel="Accept" busy={busy} error={error} onClose={onClose}
-      onSubmit={() => void run(async () => onDone(await ticketingApi.serviceAction(row.id, 'accept', { diagnosis, priority })))}>
-      <Select label="Priority" value={priority} onChange={e => setPriority(e.target.value as Priority)} options={PRIORITY_OPTIONS} />
+      onSubmit={() => void run(async () => onDone(await ticketingApi.serviceAction(row.id, 'accept', { diagnosis })))}>
       <Textarea label="Initial diagnosis (optional)" value={diagnosis} onChange={e => setDiagnosis(e.target.value)} placeholder="What the technician found on first check" />
     </ActionModal>
   );

@@ -4,6 +4,7 @@ import { trackApi } from '@/features/ticket/user/services/track.service'
 import { MyRequests } from '@/features/ticket/user/components/MyRequests'
 import { rememberRequest } from '@/features/ticket/user/services/myRequests'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
+import { CopyRefButton } from '@/components/ui/CopyRefButton'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { StatusBadge } from '@/features/ticket/shared/components/StatusBadge'
@@ -130,6 +131,7 @@ export function TrackPage() {
         <article className="admin-card">
           <header>
             <strong>{result.refNo}</strong>
+            <CopyRefButton value={result.refNo} />
             <StatusBadge status={result.status} labels={isBorrow ? BR_STATUS_LABELS : SR_STATUS_LABELS} />
           </header>
           <div className="admin-grid">

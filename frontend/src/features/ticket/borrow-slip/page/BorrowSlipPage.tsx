@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { trackPath } from '@/app/ticketRoutes'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
+import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { SuccessModal } from '@/components/ui/SuccessModal'
 import { BorrowRequestLetter } from '@/features/ticket/borrow-slip/components/BorrowRequestLetter'
 import { BorrowSlipPreview } from '@/features/ticket/borrow-slip/components/BorrowSlipPreview'
 import { BorrowSlipPrintSheet } from '@/features/ticket/borrow-slip/components/BorrowSlipPrintSheet'
@@ -33,10 +35,13 @@ function BorrowSlipForm() {
     error,
     fieldErrors,
     handleSubmit,
+    confirmSubmit,
+    resetSubmitted,
     clearSlip,
     loadRequest,
   } = useBorrowSlipForm()
   const [previewing, setPreviewing] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [sealMissing, setSealMissing] = useState(false)
   const otherOn = slip.equipmentTypes.includes('other')
 
@@ -45,10 +50,19 @@ function BorrowSlipForm() {
 
   const onFormSubmit = async () => {
     const errors = await handleSubmit()
+    if (errors) {
+      const order: BorrowSlipErrorKey[] = ['refNo', 'office', 'name', 'equipmentTypes', 'activity']
+      const invalidIds = order.filter((k) => Boolean(errors[k])).map((k) => fieldId(k))
+      focusFirstInvalidField(invalidIds)
+      return
+    }
+    setConfirmOpen(true)
+  }
+
+  const onConfirmSubmit = async () => {
+    const errors = await confirmSubmit()
     if (!errors) return
-    const order: BorrowSlipErrorKey[] = ['refNo', 'office', 'name', 'equipmentTypes', 'activity']
-    const invalidIds = order.filter((k) => Boolean(errors[k])).map((k) => fieldId(k))
-    focusFirstInvalidField(invalidIds)
+    setConfirmOpen(false)
   }
 
   return (
@@ -623,7 +637,26 @@ function BorrowSlipForm() {
       )}
 
       {previewing && <BorrowSlipPreview slip={slip} onClose={() => setPreviewing(false)} />}
-    </>
+
+      {/* Confirmation before the real submit */}
+      <ConfirmModal
+        open={confirmOpen}
+        title="Submit this borrow slip?"
+        description={<>You are submitting the borrow slip for <strong>{slip.name || 'the borrower'}</strong> ({slip.office || 'office'}) linking reference <strong>{slip.refNo.trim().toUpperCase()}</strong>. ICT/ITSD will release the item once reviewed.</>}
+        confirmLabel="Submit slip"
+        cancelLabel="Keep editing"
+        busy={submitting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => void onConfirmSubmit()}
+      />
+
+      {/* Large animated confirmation shown after the backend confirms success */}
+      <SuccessModal
+        open={submitted}
+        refNo={lastInfo?.ref ?? ''}
+        kind="borrow-slip"
+        onClose={resetSubmitted}
+      />    </>
   )
 }
 
