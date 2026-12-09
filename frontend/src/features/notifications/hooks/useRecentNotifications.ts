@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notificationsService } from '@/features/notifications/services/notifications.service';
+import { subscribeSse } from '@/lib/sseClient';
 import type { NotificationItem } from '@/features/notifications/types/notification';
 
 export interface UseRecentNotificationsReturn {
@@ -35,6 +36,15 @@ export function useRecentNotifications(
   useEffect(() => {
     if (active) refresh();
   }, [active, refresh]);
+
+  // Live push: prepend new notifications and bump the unread count.
+  useEffect(() => {
+    if (!active) return;
+    const unsubscribe = subscribeSse<NotificationItem>('/notifications/stream', (event) => {
+      setItems(prev => [event, ...prev].slice(0, limit));
+    });
+    return unsubscribe;
+  }, [active, limit]);
 
   const markRead = useCallback(
     async (id: string) => {

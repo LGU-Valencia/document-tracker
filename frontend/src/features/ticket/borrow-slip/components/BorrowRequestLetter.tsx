@@ -10,6 +10,9 @@ import { OFFICES } from '@/features/ticket/shared/constants/offices'
 import { LETTER_STORAGE_KEY, SLIP_APPROVER } from '@/features/ticket/shared/constants/defaults'
 import { useAction } from '@/features/ticket/shared/hooks/useAction'
 import { getJson, setJson } from '@/features/ticket/shared/lib/storage'
+import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { SuccessModal } from '@/components/ui/SuccessModal'
+import { CopyRefButton } from '@/components/ui/CopyRefButton'
 import {
   focusFirstInvalidField,
   useFormValidation,
@@ -82,6 +85,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
   const [validationError, setValidationError] = useState('')
   const [previewing, setPreviewing] = useState(false)
   const [sealMissing, setSealMissing] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const { busy, error, run } = useAction()
 
   const {
@@ -141,7 +145,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
     }
   }
 
-  const submit = async () => {
+  const validate = async (): Promise<boolean> => {
     const current = letterRef.current
     const nextErrors = validateAll(current)
 
@@ -160,10 +164,15 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
         'returnDate',
       ]
       focusFirstInvalidField(order.filter((k) => Boolean(nextErrors[k])).map((k) => fieldId(k)))
-      return
+      return false
     }
 
     setValidationError('')
+    return true
+  }
+
+  const submit = async () => {
+    const current = letterRef.current
     const snapshot = { ...current }
     const ref = await run(() => borrowSlipApi.submitBorrowRequest({ ...current }))
     if (ref) {
@@ -245,6 +254,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
               </div>
 
               <div className="srf-post-submit">
+                <CopyRefButton value={refNo} label />
                 <TicketPrintControls
                   info={{
                     ref: refNo,
@@ -311,6 +321,16 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
             onClose={() => setPreviewing(false)}
           />
         )}
+
+        {/* Large animated success shown after the request letter is submitted */}
+        <SuccessModal
+          open={Boolean(refNo)}
+          refNo={refNo}
+          kind="borrow-slip"
+          heading="Request letter submitted"
+          message="Your equipment borrow request letter has been received by ICT/ITSD for review."
+          onClose={() => {}}
+        />
       </>
     )
   }
@@ -327,7 +347,9 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
           noValidate
           onSubmit={(e) => {
             e.preventDefault()
-            void submit()
+            void validate().then((ok) => {
+              if (ok) setConfirmOpen(true)
+            })
           }}
         >
           <div className="srf-card">
@@ -689,6 +711,20 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
           onClose={() => setPreviewing(false)}
         />
       )}
+
+      {/* Confirmation before the real submit */}
+      <ConfirmModal
+        open={confirmOpen}
+        title="Submit this request letter?"
+        description={<>You are submitting an equipment borrow request letter to ICT/ITSD for <strong>{letter.office || 'your office'}</strong>. The admin will review it for equipment availability before you fill out the borrow slip.</>}
+        confirmLabel="Submit request letter"
+        cancelLabel="Keep editing"
+        busy={busy}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          void submit().then(() => setConfirmOpen(false))
+        }}
+      />
     </>
   )
 }

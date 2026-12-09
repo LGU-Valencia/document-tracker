@@ -170,6 +170,14 @@ export function useBorrowSlipForm() {
     }
 
     setValidationError('')
+    return null
+  }
+
+  /** The actual API call, executed only after the user confirms the submission. */
+  const confirmSubmit = async (): Promise<BorrowSlipFieldErrors | null> => {
+    setSubmitted(false)
+    setApiError('')
+    const current = slipRef.current
     setSubmitting(true)
     try {
       await borrowSlipApi.submitBorrowSlip(current)
@@ -215,6 +223,8 @@ export function useBorrowSlipForm() {
     error: validationError || apiError,
     fieldErrors,
     handleSubmit,
+    confirmSubmit,
+    resetSubmitted: () => setSubmitted(false),
     clearSlip,
     loadRequest,
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ClipboardList, Clock, Package, Plus, Truck, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/features/authentication/hooks/useAuth';
@@ -8,6 +8,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { TICKET_ROUTES } from '@/app/ticketRoutes';
 import { ticketingApi, type TicketingStats } from '../api/ticketingApi';
+import { useTicketStream } from '../hooks/useTicketStream';
 import { BR_STATUS, PriorityBadge, SR_STATUS, StatusPill, formatDate } from '../components/ticketingUi';
 
 function StatCard(props: { label: string; value: number; icon: React.ReactNode; tone: string; note?: string }) {
@@ -50,6 +51,14 @@ export function TicketingDashboardPage() {
   useEffect(() => {
     ticketingApi.stats().then(setStats).catch(e => setError(e instanceof Error ? e.message : 'Could not load the dashboard.'));
   }, []);
+
+  // Live updates: refresh the dashboard counters and recent lists on ticketing events.
+  const loadStats = useCallback(() => {
+    ticketingApi.stats().then(setStats).catch(e => setError(e instanceof Error ? e.message : 'Could not load the dashboard.'));
+  }, []);
+  useTicketStream({
+    onEvent: () => { void loadStats(); },
+  });
 
   const sr = stats?.serviceRequests;
   const bs = stats?.borrowSlips;

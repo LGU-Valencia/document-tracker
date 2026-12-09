@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { notificationsService } from '@/features/notifications/services/notifications.service';
+import type { NotificationItem } from '@/features/notifications/types/notification';
+import { subscribeSse } from '@/lib/sseClient';
 
 export interface UseUnreadNotificationsReturn {
   unreadCount: number;
@@ -49,9 +51,17 @@ export function useUnreadNotifications(enabled: boolean): UseUnreadNotifications
 
     tick();
 
+    // Live push: a new notification for this user bumps the count immediately.
+    const unsubscribe = subscribeSse<NotificationItem>('/notifications/stream', () => {
+      if (active) {
+        setUnreadCount(c => c + 1);
+      }
+    });
+
     return () => {
       active = false;
       if (backoff !== null) window.clearTimeout(backoff);
+      unsubscribe();
     };
   }, [enabled]);
 

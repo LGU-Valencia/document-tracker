@@ -68,7 +68,8 @@ export type Permission =
   | 'audit.view'
   | 'backup.view'
   | 'backup.create'
-  | 'backup.restore';
+  | 'backup.restore'
+  | 'ticketing.priority.manage';
 
 export interface Office {
   id: string;

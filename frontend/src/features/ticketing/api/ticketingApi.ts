@@ -86,9 +86,14 @@ export const ticketingApi = {
   createServiceRequest: (body: Record<string, unknown>) => apiFetch<ServiceRow>('/ticketing/service-requests', json(body)),
   serviceAction: (id: string, action: string, body?: Record<string, unknown>) =>
     apiFetch<ServiceRow>(`/ticketing/service-requests/${id}/${action}`, json(body)),
+  setServicePriority: (id: string, priority: Priority) =>
+    apiFetch<ServiceRow>(`/ticketing/service-requests/${id}/priority`, json({ priority })),
 
   borrowSlips: () => apiFetch<BorrowRow[]>('/ticketing/borrow-slips'),
   createBorrowSlip: (body: Record<string, unknown>) => apiFetch<BorrowRow>('/ticketing/borrow-slips', json(body)),
   borrowAction: (id: string, action: string, body?: Record<string, unknown>) =>
     apiFetch<BorrowRow>(`/ticketing/borrow-slips/${id}/${action}`, json(body)),
 };
+
+/** Path of the authenticated SSE stream that delivers ticketing events. */
+export const TICKET_STREAM_PATH = '/ticketing/events';

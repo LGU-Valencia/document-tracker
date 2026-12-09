@@ -104,6 +104,14 @@ export function useServiceRequestForm() {
     }
 
     setValidationError('')
+    return null
+  }
+
+  /** The actual API call, executed only after the user confirms the submission. */
+  const confirmSubmit = async (): Promise<ServiceRequestFieldErrors | null> => {
+    setSubmitted(false)
+    setApiError('')
+    const current = formRef.current
     setSubmitting(true)
     try {
       const no = await serviceRequestApi.submitRequest(current)
@@ -146,6 +154,8 @@ export function useServiceRequestForm() {
     error: validationError || apiError,
     fieldErrors,
     handleSubmit,
+    confirmSubmit,
+    resetSubmitted: () => setSubmitted(false),
     clearForm,
   }
 }
