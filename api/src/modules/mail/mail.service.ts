@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { createTransport, Transporter } from 'nodemailer';
 import { MailConfig } from '../../config/mail.config';
 import { NodemailConfig } from '../../config/nodemail.config';
+import { loadSystemSettings } from '../settings/system-settings.util';
 
 export type CredentialsEmailStatus = 'sent' | 'skipped' | 'failed';
 
@@ -92,7 +93,7 @@ export class MailService {
 
   private async getDbSettings(): Promise<any | null> {
     try {
-      return await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } });
+      return await loadSystemSettings(this.prisma);
     } catch {
       return null;
     }
@@ -143,6 +144,27 @@ export class MailService {
       text: input.text,
       html: input.html,
     });
+  }
+
+  /**
+   * Ticketing mail (verification code, request confirmations). Uses the dedicated Gmail transport when it is
+   * configured, otherwise the SMTP of the Settings page. THROWS when the mail could not be sent.
+   */
+  async sendTicketMail(input: SendInput): Promise<void> {
+    const vt = this.getVerificationTransport();
+    if (vt) {
+      await vt.sendMail({
+        from: { name: this.nodemail.fromName, address: this.nodemail.fromAddress || this.nodemail.user },
+        to: input.to, subject: input.subject, text: input.text, html: input.html,
+      });
+      return;
+    }
+    const db = await this.getDbSettings();
+    const hasDb = Boolean(db && (db.smtpHost || db.smtpFromEmail || db.smtpUser));
+    if (!hasDb && !this.isConfigured) {
+      throw new Error('Email is not configured (set NODEMAIL_USER/NODEMAIL_PASS or the SMTP settings).');
+    }
+    await this.send(input);
   }
 
   async sendTest(to: string): Promise<void> {

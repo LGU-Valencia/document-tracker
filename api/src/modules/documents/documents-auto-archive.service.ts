@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { loadSystemSettings } from '../settings/system-settings.util';
 
 /**
  * Automatic archiving.
@@ -18,7 +19,7 @@ export class DocumentsAutoArchiveService {
 
   private async getArchiveConfig() {
     try {
-      const settings = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } });
+      const settings = await loadSystemSettings(this.prisma);
       return {
         enabled: settings?.autoArchiveEnabled ?? true,
         days: Math.max(1, Number(settings?.autoArchiveDays ?? DocumentsAutoArchiveService.ARCHIVE_AFTER_DAYS)),

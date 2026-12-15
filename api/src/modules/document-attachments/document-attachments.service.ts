@@ -3,6 +3,7 @@ import { existsSync } from 'fs';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LocalStorageService } from './local-storage.service';
 import { UpdateAttachmentDto } from './dto/update-attachment.dto';
+import { loadSystemSettings } from '../settings/system-settings.util';
 
 export interface UploadedFileStub {
   originalname: string;
@@ -38,7 +39,7 @@ export class DocumentAttachmentsService {
     const doc = await this.prisma.document.findFirst({ where: { id: documentId, deletedAt: null } });
     if (!doc) throw new NotFoundException('Document not found');
 
-    const settings = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } }).catch(() => null);
+    const settings = await loadSystemSettings(this.prisma).catch(() => null);
     const maxMb = Math.max(1, Number(settings?.maxAttachmentSizeMb ?? 25));
     const maxBytes = maxMb * 1024 * 1024;
     if (file.size > maxBytes) {

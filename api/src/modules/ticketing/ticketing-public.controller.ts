@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestj
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator';
 import { TicketingService } from './ticketing.service';
+import { TicketingOtpService } from './ticketing-otp.service';
 
 /**
  * Requester pages of the ticketing (no login): Service Request Form, Request Letter,
@@ -11,7 +12,10 @@ import { TicketingService } from './ticketing.service';
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 @Controller('ticketing/public')
 export class TicketingPublicController {
-  constructor(private readonly ticketing: TicketingService) {}
+  constructor(
+    private readonly ticketing: TicketingService,
+    private readonly otp: TicketingOtpService,
+  ) {}
 
   @Get('offices')
   offices() {
@@ -21,6 +25,22 @@ export class TicketingPublicController {
   @Get('categories')
   categories() {
     return this.ticketing.categories();
+  }
+
+  /** "Login with email" step 1: mail a six-digit code. */
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('email/send-code')
+  @HttpCode(HttpStatus.OK)
+  sendEmailCode(@Body() body: Record<string, unknown>) {
+    return this.otp.sendCode(body?.email);
+  }
+
+  /** "Login with email" step 2: check the code, get a short-lived token for the forms. */
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('email/verify')
+  @HttpCode(HttpStatus.OK)
+  verifyEmailCode(@Body() body: Record<string, unknown>) {
+    return this.otp.verifyCode(body?.email, body?.code);
   }
 
   @Post('service-requests')

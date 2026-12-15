@@ -8,10 +8,20 @@ import { useServiceRequestForm } from '@/features/ticket/service-req/hooks/useSe
 import type { ServiceRequestErrorKey } from '@/features/ticket/service-req/hooks/useServiceRequestForm'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { SuccessModal } from '@/components/ui/SuccessModal'
+import { EmailVerifyGate } from '@/features/ticket/shared/components/EmailVerifyGate'
 import valenciaLogo from '@/features/ticket/shared/assets/valencia-logo.jpg'
 import '@/features/ticket/service-req/styles/serviceRequestForm.css'
 
+/** The form opens after the client verifies an email address (the confirmation is mailed there). */
 export function ServiceRequestFormPage() {
+  return (
+    <EmailVerifyGate title="Service Request Form.">
+      <ServiceRequestForm />
+    </EmailVerifyGate>
+  )
+}
+
+function ServiceRequestForm() {
   const {
     form, set, onBlur, offices, categories, sealMissing, onSealError,
     submitting, submitted, ticketNo, error, fieldErrors,
@@ -393,7 +403,7 @@ export function ServiceRequestFormPage() {
 
               {submitted && (
                 <div className="srf-alert srf-alert-success" role="status">
-                  Request submitted. Your ticket number is <strong>{ticketNo}</strong>. Save it to track your request. Salamat!
+                  Request submitted. Your ticket number is <strong>{ticketNo}</strong>. Save it to track your request. A copy was sent to your email. Salamat!
                 </div>
               )}
             </div>

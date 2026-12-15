@@ -18,6 +18,7 @@ import {
 import { ReceiveDocumentDto } from './dto/receive-document.dto';
 import { PaginatedResult } from '../../common/dto/pagination.dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import { loadSystemSettings } from '../settings/system-settings.util';
 
 // Workflow: REGISTERED -> RECEIVED -> ARCHIVED.
 // No status is ever changed by a manual user transition:
@@ -184,7 +185,7 @@ export class DocumentsService {
     if (!authenticatedOfficeId) {
       throw new BadRequestException('Authenticated user has no assigned office');
     }
-    const settings = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } }).catch(() => null);
+    const settings = await loadSystemSettings(this.prisma).catch(() => null);
     const trackingNumber = await this.generateTrackingNumber();
 
     const useManualOrigin = !dto.originatingOfficeId;
@@ -1340,7 +1341,7 @@ const destinationsAllOffices = dto.destinationsAllOffices === true;
   }
 
   private async generateTrackingNumber(): Promise<string> {
-    const settings = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } }).catch(() => null);
+    const settings = await loadSystemSettings(this.prisma).catch(() => null);
     const year = new Date().getFullYear();
     const yearStr = settings?.trackingYearFormat === 'YY' ? String(year).slice(-2) : String(year);
     const rawPrefix = (settings?.trackingPrefix || 'DMS').trim() || 'DMS';

@@ -43,6 +43,7 @@ import type { CookieOptions } from 'express';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { RolesService } from '../roles/roles.service';
 import { MailService } from '../mail/mail.service';
+import { loadSystemSettings } from '../settings/system-settings.util';
 
 type AuthUserWithEmployee = Prisma.UserGetPayload<{
   include: {
@@ -130,13 +131,13 @@ export class AuthService {
   // ---------- Public API ----------
 
   private async getSessionTtlMs(): Promise<number> {
-    const s = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } }).catch(() => null);
+    const s = await loadSystemSettings(this.prisma).catch(() => null);
     const minutes = Math.max(5, Number(s?.sessionTimeoutMinutes ?? Math.floor(this.refreshTtlMs / 60000)));
     return minutes * 60 * 1000;
   }
 
   private async getLoginPolicy() {
-    const s = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } }).catch(() => null);
+    const s = await loadSystemSettings(this.prisma).catch(() => null);
     return {
       limit: Math.max(3, Number(s?.loginAttemptLimit ?? 5)),
       lockoutMinutes: Math.max(1, Number(s?.loginLockoutMinutes ?? 15)),
@@ -627,7 +628,7 @@ export class AuthService {
 
 
   private async validatePasswordPolicy(password: string): Promise<void> {
-    const s = await (this.prisma as any).systemSetting.findUnique({ where: { id: 'default' } });
+    const s = await loadSystemSettings(this.prisma);
     const min = s?.passwordMinLength ?? 8;
     if (password.length < min) throw new BadRequestException(`Password must be at least ${min} characters.`);
     if ((s?.passwordRequireUppercase ?? true) && !/[A-Z]/.test(password)) throw new BadRequestException('Password must include an uppercase letter.');

@@ -13,13 +13,16 @@ import path from 'node:path';
 import os from 'node:os';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
+import {
+  CORE_KEYS, DOCUMENT_KEYS, FlatSystemSettings, MAIL_KEYS, SECURITY_KEYS, SETTING_ID, SETTING_INCLUDE,
+  loadSystemSettings, pick,
+} from './system-settings.util';
 import { UpdateSystemSettingsDto } from './dto/update-system-settings.dto';
 import { UpdateNotificationPreferencesDto } from './dto/update-notification-preferences.dto';
 
-type PublicSystemSettings = Omit<
-  Prisma.SystemSettingGetPayload<Record<string, never>>,
-  'smtpPass'
-> & { hasSmtpPassword: boolean };
+type PublicSystemSettings = Omit<FlatSystemSettings, 'smtpPass'> & { hasSmtpPassword: boolean };
+
+const ALL_KEYS = [...CORE_KEYS, ...DOCUMENT_KEYS, ...MAIL_KEYS.filter((k) => k !== 'smtpPass'), ...SECURITY_KEYS];
 
 @Injectable()
 export class SettingsService {
@@ -36,15 +39,23 @@ export class SettingsService {
       path.join(process.cwd(), 'storage', 'backups');
   }
 
-  async getOrCreate() {
-    return this.prisma.systemSetting.upsert({
-      where: { id: 'default' },
+  async getOrCreate(): Promise<FlatSystemSettings> {
+    const db = this.prisma as any;
+    await db.systemSetting.upsert({
+      where: { id: SETTING_ID },
       update: {},
-      create: { id: 'default' },
+      create: { id: SETTING_ID },
     });
+    // make sure the three small tables each have their row (they are created on first use)
+    await Promise.all(
+      [db.systemSettingDocument, db.systemSettingMail, db.systemSettingSecurity].map((t) =>
+        t.upsert({ where: { settingId: SETTING_ID }, update: {}, create: { settingId: SETTING_ID } }),
+      ),
+    );
+    return (await loadSystemSettings(db)) as FlatSystemSettings;
   }
 
-  sanitize(settings: Prisma.SystemSettingGetPayload<Record<string, never>>): PublicSystemSettings {
+  sanitize(settings: FlatSystemSettings): PublicSystemSettings {
     const { smtpPass, ...rest } = settings;
     return { ...rest, hasSmtpPassword: !!smtpPass };
   }
@@ -55,49 +66,45 @@ export class SettingsService {
 
   async updateSettings(dto: UpdateSystemSettingsDto, actorId: string) {
     const before = await this.getOrCreate();
-    const data: Prisma.SystemSettingUpdateInput = {};
-
-    const assign = <K extends keyof UpdateSystemSettingsDto & keyof Prisma.SystemSettingUpdateInput>(
-      key: K,
-    ) => {
-      if (dto[key] !== undefined) (data as any)[key] = dto[key];
-    };
-
-    [
-      'systemName','organizationName','organizationLogoUrl','contactEmail','contactPhone','contactAddress',
-      'language','dateFormat','timezone','trackingPrefix','trackingYearFormat','trackingNumberPadding',
-      'defaultDocumentPriority','maxAttachmentSizeMb','allowedAttachmentTypes','documentRegistrationPrefs',
-      'autoArchiveEnabled','autoArchiveDays','retentionPolicyDays','smtpHost','smtpPort','smtpSecure',
-      'smtpUser','smtpFromEmail','smtpFromName','emailNotificationsEnabled','passwordMinLength',
-      'passwordRequireUppercase','passwordRequireLowercase','passwordRequireNumber','passwordRequireSymbol',
-      'sessionTimeoutMinutes','loginAttemptLimit','loginLockoutMinutes',
-    ].forEach(k => assign(k as any));
+    const data: Record<string, any> = {};
+    ALL_KEYS.forEach((k) => {
+      if ((dto as any)[k] !== undefined) data[k] = (dto as any)[k];
+    });
 
     if (dto.smtpPass !== undefined) {
-      // Empty string means keep unchanged? Better: null clears, string sets. Ignore empty.
-      if (dto.smtpPass === null || dto.smtpPass === '') {
-        data.smtpPass = null;
-      } else {
-        data.smtpPass = dto.smtpPass;
-      }
+      // null / empty string clears it, any other string sets it.
+      data.smtpPass = dto.smtpPass === null || dto.smtpPass === '' ? null : dto.smtpPass;
     }
 
     if (dto.allowedAttachmentTypes) {
       data.allowedAttachmentTypes = dto.allowedAttachmentTypes
-        .map(t => t.toLowerCase().replace(/^\./, '').trim())
+        .map((t) => t.toLowerCase().replace(/^\./, '').trim())
         .filter(Boolean);
     }
 
-    data.updatedById = actorId;
+    const docs = pick(data, DOCUMENT_KEYS);
+    const mail = pick(data, MAIL_KEYS);
+    const security = pick(data, SECURITY_KEYS);
 
-    const after = await this.prisma.systemSetting.update({ where: { id: 'default' }, data });
+    await (this.prisma as any).systemSetting.update({
+      where: { id: SETTING_ID },
+      data: {
+        ...pick(data, CORE_KEYS),
+        updatedById: actorId,
+        documents: { update: docs },
+        mail: { update: mail },
+        security: { update: security },
+      },
+      include: SETTING_INCLUDE,
+    });
+    const after = (await loadSystemSettings(this.prisma)) as FlatSystemSettings;
     await this.auditSettingsChange(before, after, actorId);
     return this.sanitize(after);
   }
 
   private async auditSettingsChange(
-    before: Prisma.SystemSettingGetPayload<Record<string, never>>,
-    after: Prisma.SystemSettingGetPayload<Record<string, never>>,
+    before: FlatSystemSettings,
+    after: FlatSystemSettings,
     actorId: string,
   ) {
     const keys = Object.keys(after).filter(

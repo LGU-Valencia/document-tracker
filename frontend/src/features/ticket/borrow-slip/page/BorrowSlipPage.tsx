@@ -5,6 +5,7 @@ import { trackPath } from '@/app/ticketRoutes'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { SuccessModal } from '@/components/ui/SuccessModal'
+import { EmailVerifyGate } from '@/features/ticket/shared/components/EmailVerifyGate'
 import { BorrowRequestLetter } from '@/features/ticket/borrow-slip/components/BorrowRequestLetter'
 import { BorrowSlipPreview } from '@/features/ticket/borrow-slip/components/BorrowSlipPreview'
 import { BorrowSlipPrintSheet } from '@/features/ticket/borrow-slip/components/BorrowSlipPrintSheet'
@@ -697,7 +698,13 @@ export function BorrowSlipPage() {
           </button>
         </div>
       </nav>
-      {step === 'letter' ? <BorrowRequestLetter onFillSlip={() => setStep('slip')} /> : <BorrowSlipForm />}
+      {step === 'letter' ? (
+        <EmailVerifyGate title="Borrow Request Letter.">
+          <BorrowRequestLetter onFillSlip={() => setStep('slip')} />
+        </EmailVerifyGate>
+      ) : (
+        <BorrowSlipForm />
+      )}
     </>
   )
 }

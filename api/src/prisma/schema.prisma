@@ -132,6 +132,7 @@ model User {
 
   @@index([role])
   @@index([status])
+  ticketAssignments TicketServiceAssignment[]
 }
 
 model AuthSession {
@@ -425,50 +426,67 @@ model AuditLog {
 
 
 model SystemSetting {
-  id                        String   @id @default("default")
-  systemName                String   @default("CityDocs DMS")
-  organizationName          String   @default("")
-  organizationLogoUrl       String?
-  contactEmail              String?
-  contactPhone              String?
-  contactAddress            String?
-  language                  String   @default("en")
-  dateFormat                String   @default("MMM DD, YYYY")
-  timezone                  String   @default("Asia/Manila")
+  id                  String   @id @default("default")
+  systemName          String   @default("CityDocs DMS")
+  organizationName    String   @default("")
+  organizationLogoUrl String?
+  contactEmail        String?
+  contactPhone        String?
+  contactAddress      String?
+  language            String   @default("en")
+  dateFormat          String   @default("MMM DD, YYYY")
+  timezone            String   @default("Asia/Manila")
+  updatedById         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  trackingPrefix            String   @default("DMS")
-  trackingYearFormat        String   @default("YYYY")
-  trackingNumberPadding     Int      @default(4)
+  documents SystemSettingDocument?
+  mail      SystemSettingMail?
+  security  SystemSettingSecurity?
+}
+
+model SystemSettingDocument {
+  settingId                 String           @id
+  trackingPrefix            String           @default("DMS")
+  trackingYearFormat        String           @default("YYYY")
+  trackingNumberPadding     Int              @default(4)
   defaultDocumentPriority   DocumentPriority @default(normal)
-  maxAttachmentSizeMb       Int      @default(25)
-  allowedAttachmentTypes    String[] @default(["pdf", "doc", "docx", "xls", "xlsx", "png", "jpg", "jpeg"])
+  maxAttachmentSizeMb       Int              @default(25)
+  allowedAttachmentTypes    String[]         @default(["pdf", "doc", "docx", "xls", "xlsx", "png", "jpg", "jpeg"])
   documentRegistrationPrefs Json?
+  autoArchiveEnabled        Boolean          @default(true)
+  autoArchiveDays           Int              @default(7)
+  retentionPolicyDays       Int              @default(365)
 
-  autoArchiveEnabled        Boolean  @default(true)
-  autoArchiveDays           Int      @default(7)
-  retentionPolicyDays       Int      @default(365)
+  setting SystemSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+}
 
+model SystemSettingMail {
+  settingId                 String  @id
   smtpHost                  String?
-  smtpPort                  Int?     @default(587)
-  smtpSecure                Boolean  @default(false)
+  smtpPort                  Int?    @default(587)
+  smtpSecure                Boolean @default(false)
   smtpUser                  String?
   smtpPass                  String?
   smtpFromEmail             String?
   smtpFromName              String?
-  emailNotificationsEnabled Boolean  @default(true)
+  emailNotificationsEnabled Boolean @default(true)
 
-  passwordMinLength         Int      @default(8)
-  passwordRequireUppercase  Boolean  @default(true)
-  passwordRequireLowercase  Boolean  @default(true)
-  passwordRequireNumber     Boolean  @default(true)
-  passwordRequireSymbol     Boolean  @default(false)
-  sessionTimeoutMinutes     Int      @default(480)
-  loginAttemptLimit         Int      @default(5)
-  loginLockoutMinutes       Int      @default(15)
+  setting SystemSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+}
 
-  updatedById               String?
-  createdAt                 DateTime @default(now())
-  updatedAt                 DateTime @updatedAt
+model SystemSettingSecurity {
+  settingId                String  @id
+  passwordMinLength        Int     @default(8)
+  passwordRequireUppercase Boolean @default(true)
+  passwordRequireLowercase Boolean @default(true)
+  passwordRequireNumber    Boolean @default(true)
+  passwordRequireSymbol    Boolean @default(false)
+  sessionTimeoutMinutes    Int     @default(480)
+  loginAttemptLimit        Int     @default(5)
+  loginLockoutMinutes      Int     @default(15)
+
+  setting SystemSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
 }
 
 model UserNotificationPreference {
@@ -505,16 +523,42 @@ model BackupRecord {
 // =====================================================
 
 /// ICT Service Request Form. Flow: pending -> accepted -> assigned -> in_progress -> completed -> received (or rejected).
-model TicketServiceRequest {
-  id             String   @id @default(uuid())
-  ticketNo       String   @unique
-  status         String   @default("pending")
-  priority       String   @default("medium")
+/// Who asked (shared by service requests and borrow requests).
+model TicketRequester {
+  id            String  @id @default(uuid())
+  name          String
+  office        String?
+  contactNumber String?
+  email         String?
 
+  serviceRequests TicketServiceRequest[]
+  borrowRequests  TicketBorrowRequest[]
+}
+
+model TicketServiceRequest {
+  id              String   @id @default(uuid())
+  ticketNo        String   @unique
+  status          String   @default("pending")
+  priority        String   @default("medium")
+  requesterId     String
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  requester  TicketRequester           @relation(fields: [requesterId], references: [id])
+  detail     TicketServiceDetail?
+  resolution TicketServiceResolution?
+  assignment TicketServiceAssignment?
+  events     TicketEvent[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([requesterId])
+}
+
+model TicketServiceDetail {
+  requestId      String  @id
   isrfNo         String?
-  office         String?
-  name           String?
-  contactNumber  String?
   requestDate    String?
   tagNumber      String?
   requestDetails String?
@@ -524,6 +568,13 @@ model TicketServiceRequest {
   category       String?
   equipment      String?
 
+  request TicketServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([category])
+}
+
+model TicketServiceResolution {
+  requestId        String  @id
   diagnosis        String?
   action           String?
   remarks          String?
@@ -535,76 +586,104 @@ model TicketServiceRequest {
   others           Boolean @default(false)
   techName         String?
 
+  request TicketServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model TicketServiceAssignment {
+  requestId        String  @id
   sectionName      String?
   assignedToUserId String?
   assignedToName   String?
 
-  rejectReason String?
-  rejectedBy   String?
+  request  TicketServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  assignee User?                @relation(fields: [assignedToUserId], references: [id], onDelete: SetNull)
 
-  createdByUserId String?
-  acceptedAt      DateTime?
-  acceptedBy      String?
-  assignedAt      DateTime?
-  assignedBy      String?
-  startedAt       DateTime?
-  accomplishedAt  DateTime?
-  receivedAt      DateTime?
-  receivedBy      String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([status])
-  @@index([createdAt])
+  @@index([assignedToUserId])
 }
 
-/// Borrow request letter + Borrow Slip. Flow: pending -> accepted -> slip_submitted -> released -> returned -> client_signed -> completed (or rejected).
 model TicketBorrowRequest {
   id                 String    @id @default(uuid())
   refNo              String    @unique
   status             String    @default("pending")
-
-  office             String
-  name               String
-  contactNumber      String?
+  requesterId        String
   equipmentRequested String
   quantity           Int       @default(1)
   activity           String
   activityDate       DateTime? @db.Date
   returnDate         DateTime? @db.Date
   purpose            String?
-
-  equipmentTypes     String[]  @default([])
-  otherSpecify       String?
-  tagNumber          String?
-  serialNumber       String?
-  brand              String?
-  model              String?
-  parNumber          String?
-  parAssignedTo      String?
-  amount             String?
-  borrowedBy         String?
-  returnedBy         String?
-  returnedDate       String?
-  slipSubmittedAt    DateTime?
-
-  reviewedBy         String?
-  reviewedAt         DateTime?
-  rejectReason       String?
-  releasedBy         String?
-  releasedAt         DateTime?
-  returnedAt         DateTime?
-  clientSignedBy     String?
-  clientSignedAt     DateTime?
-  receivedBy         String?
-  completedAt        DateTime?
-
   createdByUserId    String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
+  requester      TicketRequester            @relation(fields: [requesterId], references: [id])
+  slip           TicketBorrowSlip?
+  equipmentTypes TicketBorrowEquipmentType[]
+  events         TicketEvent[]
+
   @@index([status])
   @@index([returnDate])
   @@index([createdAt])
+  @@index([requesterId])
+}
+
+model TicketBorrowSlip {
+  requestId     String   @id
+  otherSpecify  String?
+  tagNumber     String?
+  serialNumber  String?
+  brand         String?
+  model         String?
+  parNumber     String?
+  parAssignedTo String?
+  amount        String?
+  borrowedBy    String?
+  returnedBy    String?
+  returnedDate  String?
+  submittedAt   DateTime
+
+  request TicketBorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model TicketBorrowEquipmentType {
+  requestId String
+  key       String
+
+  request TicketBorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, key])
+}
+
+/// History of both request kinds: accepted, rejected, assigned, started, completed, received, released, returned, client_signed.
+model TicketEvent {
+  id               String   @id @default(uuid())
+  serviceRequestId String?
+  borrowRequestId  String?
+  type             String
+  actorName        String?
+  note             String?
+  at               DateTime @default(now())
+
+  serviceRequest TicketServiceRequest? @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  borrowRequest  TicketBorrowRequest?  @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+
+  @@index([serviceRequestId])
+  @@index([borrowRequestId])
+}
+
+/// Borrow request letter + Borrow Slip. Flow: pending -> accepted -> slip_submitted -> released -> returned -> client_signed -> completed (or rejected).
+
+/// One-time email code used by the public ticket forms (service request / borrow request).
+model TicketEmailOtp {
+  email          String    @id
+  codeHash       String
+  expiresAt      DateTime
+  lastSentAt     DateTime
+  attempts       Int       @default(0)
+  tokenHash      String?
+  tokenExpiresAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([expiresAt])
 }
