@@ -11,6 +11,7 @@ interface OtpInputProps {
   disabled?: boolean;
   error?: boolean;
   autoFocus?: boolean;
+  className?: string;
   /** Increment to move focus back to the first box (e.g. after a failed attempt). */
   resetKey?: number;
 }
@@ -26,6 +27,7 @@ export function OtpInput({
   disabled = false,
   error = false,
   autoFocus = true,
+  className,
   resetKey = 0,
 }: OtpInputProps) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
@@ -148,7 +150,9 @@ export function OtpInput({
             error
               ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
               : 'border-slate-300 focus:border-brand-500 focus:ring-brand-500/20',
+            !error && value[index] && 'border-brand-200 bg-brand-50/40 text-brand-700',
             'disabled:bg-slate-50 disabled:text-slate-400',
+            className
           )}
         />
       ))}

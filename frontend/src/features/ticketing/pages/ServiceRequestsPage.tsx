@@ -298,11 +298,13 @@ function ActionModal(props: { title: string; description?: string; submitLabel: 
 
 function AcceptDialog({ row, onClose, onDone }: { row: ServiceRow; onClose: () => void; onDone: (u: ServiceRow) => void }) {
   const { busy, error, run } = useBusy();
-  const [diagnosis, setDiagnosis] = useState('');
   return (
     <ActionModal title="Accept request" description={`${row.ticketNo} · ${row.name}`} submitLabel="Accept" busy={busy} error={error} onClose={onClose}
-      onSubmit={() => void run(async () => onDone(await ticketingApi.serviceAction(row.id, 'accept', { diagnosis })))}>
-      <Textarea label="Initial diagnosis (optional)" value={diagnosis} onChange={e => setDiagnosis(e.target.value)} placeholder="What the technician found on first check" />
+      onSubmit={() => void run(async () => onDone(await ticketingApi.serviceAction(row.id, 'accept')))}>
+      <p className="text-sm leading-relaxed text-slate-600">
+        Accepting this request confirms it for processing. The initial diagnosis is recorded by the
+        assigned technician once work begins — no assessment is needed here.
+      </p>
     </ActionModal>
   );
 }
@@ -322,13 +324,23 @@ function AssignDialog({ row, onClose, onDone }: { row: ServiceRow; onClose: () =
   const { busy, error, run } = useBusy();
   const [techs, setTechs] = useState<Array<{ id: string; name: string; office: string | null }>>([]);
   const [techId, setTechId] = useState(row.technicianId ?? '');
-  const [section, setSection] = useState(row.sectionName ?? '');
   useEffect(() => { ticketingApi.technicians().then(setTechs).catch(() => setTechs([])); }, []);
   const tech = techs.find(t => t.id === techId);
+  // The client's submitted request is the source of truth for Section / unit.
+  // Existing assignments may already carry a section; prefer the client's original category.
+  const section = row.category ?? row.sectionName ?? '';
   return (
     <ActionModal title="Assign technician" description={`${row.ticketNo} · ${row.name}`} submitLabel="Assign" busy={busy} error={error} onClose={onClose} disabled={!tech}
       onSubmit={() => void run(async () => onDone(await ticketingApi.serviceAction(row.id, 'assign', { technicianId: tech!.id, technicianName: tech!.name, sectionName: section })))}>
-      <Input label="Section / unit" value={section} onChange={e => setSection(e.target.value)} placeholder="e.g. Hardware Section" />
+      <div>
+        <span className="mb-1.5 block text-sm font-medium text-slate-700">Section / unit</span>
+        <div className="flex min-h-10 items-center rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          {section || <span className="italic text-slate-400">Not provided by the requester</span>}
+        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          Taken from the client&apos;s original request and used as-is.
+        </p>
+      </div>
       <Select label="Technician" required value={techId} onChange={e => setTechId(e.target.value)}>
         <option value="">Select technician…</option>
         {techs.map(t => <option key={t.id} value={t.id}>{t.name}{t.office ? ` — ${t.office}` : ''}</option>)}

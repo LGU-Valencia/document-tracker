@@ -254,8 +254,7 @@ export class TicketingService {
         expect('pending');
         data.status = 'accepted';
         events.push({ type: 'accepted', actorName: actor.name });
-        const diagnosis = str(body.diagnosis, 2000);
-        if (diagnosis) resolution = { diagnosis };
+        // The initial diagnosis is recorded by the assigned technician, not during acceptance.
         if (PRIORITIES.includes(body.priority)) data.priority = body.priority;
         break;
       }
