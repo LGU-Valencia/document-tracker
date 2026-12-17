@@ -259,6 +259,15 @@ export function ServiceRequestsPage() {
 }
 
 // ------------------------------------------------------------------ dialogs
+
+/** "2 h 15 min" style text for a number of minutes. */
+function formatMinutes(m: number | null | undefined): string {
+  if (m == null) return '—'
+  if (m < 1) return 'less than 1 min'
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60
+  return [d ? d + ' d' : '', h ? h + ' h' : '', r ? r + ' min' : ''].filter(Boolean).join(' ')
+}
+
 function ViewDialog({ row, onClose }: { row: ServiceRow; onClose: () => void }) {
   return (
     <Modal open onClose={onClose} size="lg" title={<span className="inline-flex items-center gap-2">{row.ticketNo}<CopyRefButton value={row.ticketNo} /></span>} description="Service request details" footer={<Button variant="outline" onClick={onClose}>Close</Button>}>
@@ -286,6 +295,9 @@ function ViewDialog({ row, onClose }: { row: ServiceRow; onClose: () => void }) 
         <TimelineRow label="Work started" time={row.startedAt} />
         <TimelineRow label="Completed" time={row.accomplishedAt} />
         <TimelineRow label="Client received" time={row.receivedAt} by={row.receivedBy} />
+        {row.totalMinutes != null && (
+          <li className="py-2 text-sm text-slate-700">Time to resolve: <strong>{formatMinutes(row.totalMinutes)}</strong> (waiting {formatMinutes(row.waitingMinutes)}, work {formatMinutes(row.workingMinutes)})</li>
+        )}
       </ul>
     </Modal>
   );

@@ -3,10 +3,10 @@ import type { EmailSession } from '@/features/ticket/shared/lib/emailSession'
 
 export const emailAuthApi = {
   /** Mails a six-digit code to the address. */
-  async sendCode(email: string): Promise<{ resendAfterSeconds: number; expiresInMinutes: number }> {
+  async sendCode(email: string, consent: boolean): Promise<{ resendAfterSeconds: number; expiresInMinutes: number }> {
     const res = await request<{ data: { resendAfterSeconds: number; expiresInMinutes: number } }>('/email/send-code', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, consent }),
     })
     return res.data
   },

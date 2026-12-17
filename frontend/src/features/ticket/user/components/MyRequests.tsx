@@ -1,4 +1,4 @@
-import { trackApi } from '@/features/ticket/user/services/track.service'
+﻿import { trackApi } from '@/features/ticket/user/services/track.service'
 import { useCallback, useEffect, useState } from 'react'
 import { useAutoRefresh } from '@/features/ticket/shared/hooks/useAutoRefresh'
 import { forgetRequest, getMyRequests } from '@/features/ticket/user/services/myRequests'
@@ -33,7 +33,7 @@ export function MyRequests({ refreshKey, onOpen }: { refreshKey: number; onOpen:
   return (
     <section className="admin-card my-requests">
       <header>
-        <strong>My requests</strong>
+        <strong>Requests</strong>
         <small>Saved on this device</small>
       </header>
       <ul className="my-list">
@@ -45,7 +45,7 @@ export function MyRequests({ refreshKey, onOpen }: { refreshKey: number; onOpen:
                 <span className="my-ref">{m.ref}</span>
                 <span className="my-kind">{m.kind === 'borrow-slip' ? 'Borrow request' : 'Service request'}</span>
               </button>
-              {r ? <StatusBadge status={r.status} labels={r.kind === 'borrow-slip' ? BR_STATUS_LABELS : SR_STATUS_LABELS} /> : <span className="my-wait">…</span>}
+              {r ? <StatusBadge status={r.status} labels={r.kind === 'borrow-slip' ? BR_STATUS_LABELS : SR_STATUS_LABELS} /> : <span className="my-wait">â€¦</span>}
               <button
                 type="button"
                 className="my-x"

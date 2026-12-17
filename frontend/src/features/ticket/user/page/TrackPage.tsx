@@ -38,6 +38,15 @@ const BR_STEPS: [string, string][] = [
   ['Admin signed as receiver', 'completed'],
 ]
 
+
+/** "2 h 15 min" style text for a number of minutes. */
+function formatMinutes(m: number | null | undefined): string {
+  if (m == null) return '—'
+  if (m < 1) return 'less than 1 min'
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60
+  return [d ? d + ' d' : '', h ? h + ' h' : '', r ? r + ' min' : ''].filter(Boolean).join(' ')
+}
+
 const HINTS: Record<string, string> = {
   'service-request:pending': 'Waiting for the General Administrator to review your request.',
   'service-request:accepted': 'Accepted. A Section Supervisor will assign a technician.',
@@ -148,6 +157,7 @@ export function TrackPage() {
           )}
 
           {HINTS[`${result.kind}:${result.status}`] && <p className="hint">{HINTS[`${result.kind}:${result.status}`]}</p>}
+          {!isBorrow && result.resolution?.totalMinutes != null && <p className="hint">Time to resolve: <strong>{formatMinutes(result.resolution.totalMinutes)}</strong> (waiting {formatMinutes(result.resolution.waitingMinutes)}, work {formatMinutes(result.resolution.workingMinutes)}).</p>}
           {!isBorrow && result.handledBy && <p className="hint">Handled by {result.handledBy}{result.section ? ` (${result.section})` : ''}.</p>}
           {!isBorrow && result.remarks && <p className="hint">Technician remarks: {result.remarks}</p>}
 

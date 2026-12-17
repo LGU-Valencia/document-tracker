@@ -32,7 +32,7 @@ export class TicketingPublicController {
   @Post('email/send-code')
   @HttpCode(HttpStatus.OK)
   sendEmailCode(@Body() body: Record<string, unknown>) {
-    return this.otp.sendCode(body?.email);
+    return this.otp.sendCode(body?.email, body?.consent);
   }
 
   /** "Login with email" step 2: check the code, get a short-lived token for the forms. */
