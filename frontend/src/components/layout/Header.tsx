@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Bell, LogOut, RefreshCw, User as UserIcon, Settings as SettingsIcon, X } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { usePresence } from '@/hooks/usePresence';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { Avatar } from '@/components/ui/Avatar';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -26,6 +27,8 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const notif = usePresence(notifOpen, 110);
+  const switcher = usePresence(switcherOpen, 110);
   const { items: notifications, markRead } = useRecentNotifications(notifOpen);
   const { unreadCount, setUnreadCount } = useUnreadNotifications(true);
 
@@ -72,7 +75,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       </form>
 
       {mobileSearchOpen && (
-        <form onSubmit={handleSearchSubmit} className="flex md:hidden flex-1 min-w-0 items-center gap-2">
+        <form onSubmit={handleSearchSubmit} className="ui-fade-in flex md:hidden flex-1 min-w-0 items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
@@ -87,7 +90,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMobileSearchOpen(false)}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-100 text-slate-600 shrink-0"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-100 text-slate-600 shrink-0 transition-colors duration-150"
             aria-label="Close search"
           >
             <X className="w-4 h-4" />
@@ -101,7 +104,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => setMobileSearchOpen(true)}
-          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-100 text-slate-600"
+          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-100 text-slate-600 transition-colors duration-150"
           aria-label="Search"
         >
           <Search className="w-5 h-5" />
@@ -112,7 +115,8 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => setSwitcherOpen(s => !s)}
-          className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700"
+          aria-expanded={switcherOpen}
+          className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 transition-colors duration-150"
           aria-label="Switch user role"
           title={`Switch role (current: ${ROLE_SHORT_LABELS[user.role]})`}
         >
@@ -123,7 +127,8 @@ export function Header({ onMenuClick }: HeaderProps) {
           <button
             type="button"
             onClick={() => setNotifOpen(o => !o)}
-            className="relative w-9 h-9 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-600"
+            aria-expanded={notifOpen}
+            className="relative w-9 h-9 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-600 transition-colors duration-150"
             aria-label="Notifications"
           >
             <Bell className="w-5 h-5" />
@@ -134,10 +139,18 @@ export function Header({ onMenuClick }: HeaderProps) {
             )}
           </button>
 
-          {notifOpen && (
+          {notif.mounted && (
             <>
-              <div className="fixed inset-0 z-30" onClick={() => setNotifOpen(false)} />
-              <div className="absolute right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-lg z-40 overflow-hidden">
+              <div
+                className={cn('fixed inset-0 z-30', notif.state === 'closed' && 'pointer-events-none')}
+                onClick={() => setNotifOpen(false)}
+              />
+              <div
+                className={cn(
+                  'absolute right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-lg z-40 overflow-hidden shadow-md origin-top-right',
+                  notif.state === 'closed' ? 'ui-menu-out pointer-events-none' : 'ui-menu-in'
+                )}
+              >
                 <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                   <p className="text-sm font-semibold text-slate-900">Notifications</p>
                   <Link
@@ -236,10 +249,21 @@ export function Header({ onMenuClick }: HeaderProps) {
         />
       </div>
 
-      {switcherOpen && (
+      {switcher.mounted && (
         <>
-          <div className="fixed inset-0 z-40 bg-slate-900/30" onClick={() => setSwitcherOpen(false)} />
-          <div className="fixed top-16 right-4 z-50 w-[420px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div
+            className={cn(
+              'fixed inset-0 z-40 bg-slate-900/30',
+              switcher.state === 'closed' ? 'ui-backdrop-out pointer-events-none' : 'ui-backdrop-in'
+            )}
+            onClick={() => setSwitcherOpen(false)}
+          />
+          <div
+            className={cn(
+              'fixed top-16 right-4 z-50 w-[420px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-lg overflow-hidden shadow-md origin-top-right',
+              switcher.state === 'closed' ? 'ui-menu-out pointer-events-none' : 'ui-menu-in'
+            )}
+          >
             <div className="px-4 py-3 border-b border-slate-200 bg-amber-50 border-amber-200">
               <div className="flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 text-amber-700" />

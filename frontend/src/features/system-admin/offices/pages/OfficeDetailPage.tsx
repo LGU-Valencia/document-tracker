@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { useToast } from '@/hooks/useToast';
@@ -135,9 +136,7 @@ export function OfficeDetailPage() {
           Back to Offices
         </Link>
         <Card>
-          <div className="py-12 text-center text-sm text-slate-500">
-            Loading office…
-          </div>
+          <LoadingState label="Loading office…" />
         </Card>
       </div>
     );

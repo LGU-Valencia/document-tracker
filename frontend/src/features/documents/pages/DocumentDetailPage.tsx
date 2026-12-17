@@ -25,6 +25,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Input';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useOfficeLookup, useUserLookup } from '@/hooks/useLookups';
@@ -99,7 +100,7 @@ export function DocumentDetailPage() {
   const [previewSize, setPreviewSize] = useState<'normal' | 'maximized'>('normal');
 
   if (documentLoading) {
-    return <div className="py-20 text-center text-sm text-slate-500">Loading documentâ€¦</div>;
+    return <LoadingState label="Loading document…" className="py-20" />;
   }
 
   if (!doc) {

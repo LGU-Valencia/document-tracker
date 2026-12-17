@@ -19,6 +19,7 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -290,9 +291,7 @@ const modalError = modal.kind === 'closed' ? null : actionError;
                   }
                 />
               ) : loading ? (
-                <div className="py-12 text-center text-sm text-slate-500">
-                  Loading offices…
-                </div>
+                <LoadingState label="Loading offices…" />
               ) : null
             }
             columns={[

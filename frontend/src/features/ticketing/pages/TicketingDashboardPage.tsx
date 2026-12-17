@@ -35,7 +35,10 @@ function Bar(props: { label: string; count: number; total: number; color: string
         <span className="text-xs text-slate-500">{props.count} · {pct}%</span>
       </div>
       <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
-        <div className={`h-1.5 rounded-full ${props.color}`} style={{ width: `${pct}%` }} />
+        <div
+          className={`h-1.5 rounded-full transition-[width] duration-500 ease-out ${props.color}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

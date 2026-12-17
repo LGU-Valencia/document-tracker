@@ -4,14 +4,17 @@ interface CardProps {
   children: React.ReactNode;
   className?: string;
   padded?: boolean;
+  interactive?: boolean;
 }
 
-export function Card({ children, className, padded = true }: CardProps) {
+export function Card({ children, className, padded = true, interactive = false }: CardProps) {
   return (
     <div
       className={cn(
         'bg-white border border-slate-200 rounded-lg',
         padded && 'p-5',
+        interactive &&
+          'cursor-pointer transition-[border-color,box-shadow,transform] duration-200 ease-out hover:border-slate-300 hover:shadow-sm active:scale-[0.995] focus-within:border-brand-300',
         className
       )}
     >

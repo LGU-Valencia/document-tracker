@@ -55,7 +55,7 @@ export function Table<T>({
                   col.align === 'center' && 'text-center',
                   col.align === 'right' && 'text-right',
                   !col.align && 'text-left',
-                  col.sortable && onSort && 'cursor-pointer select-none hover:text-slate-700'
+                  col.sortable && onSort && 'cursor-pointer select-none transition-colors duration-150 hover:text-slate-700'
                 )}
                 onClick={col.sortable && onSort ? () => onSort(col.key) : undefined}
               >
@@ -73,7 +73,7 @@ export function Table<T>({
         </thead>
         <tbody className="divide-y divide-slate-100">
           {data.length === 0 ? (
-            <tr>
+            <tr className="ui-row-in">
               <td colSpan={columns.length} className="p-0">
                 {emptyState ?? (
                   <div className="py-12 text-center text-sm text-slate-500">
@@ -88,8 +88,8 @@ export function Table<T>({
                 key={keyExtractor(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  'transition-colors',
-                  onRowClick && 'cursor-pointer hover:bg-slate-50',
+                  'ui-row-in transition-colors duration-150',
+                  onRowClick && 'cursor-pointer hover:bg-slate-50 active:bg-slate-100/70',
                   rowClassName?.(row)
                 )}
               >

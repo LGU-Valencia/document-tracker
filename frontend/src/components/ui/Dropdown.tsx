@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
+import { usePresence } from '@/hooks/usePresence';
 
 export interface DropdownItem {
   id: string;
@@ -26,9 +27,10 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
   const menuRef = useRef<HTMLDivElement>(null);
   // The menu is positioned with `fixed` so that table / card containers with overflow never clip it.
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const { mounted, state } = usePresence(open, 110);
 
   useLayoutEffect(() => {
-    if (!open || !ref.current || !menuRef.current) return;
+    if (!open || !mounted || !ref.current || !menuRef.current) return;
     const t = ref.current.getBoundingClientRect();
     const m = menuRef.current.getBoundingClientRect();
     const gap = 4;
@@ -37,22 +39,27 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
     let left = align === 'right' ? t.right - m.width : t.left;
     left = Math.min(Math.max(8, left), window.innerWidth - m.width - 8);
     setPos({ top, left });
-  }, [open, align, items.length]);
+  }, [open, mounted, align, items.length]);
 
   useEffect(() => {
     if (!open) return;
     const close = () => setOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('scroll', close, true);
       window.removeEventListener('resize', close);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
 
   useEffect(() => {
-    if (!open) setPos(null);
-  }, [open]);
+    if (!mounted) setPos(null);
+  }, [mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +72,8 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
+  const closing = state === 'closed';
+
   return (
     <div ref={ref} className={cn('relative inline-block', className)}>
       <div
@@ -73,11 +82,20 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
       >
         {trigger}
       </div>
-      {open && (
+      {mounted && (
         <div
           ref={menuRef}
-          style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-          className="z-50 min-w-[200px] bg-white border border-slate-200 rounded-md overflow-hidden shadow-md"
+          style={{
+            position: 'fixed',
+            top: pos?.top ?? 0,
+            left: pos?.left ?? 0,
+            visibility: pos ? 'visible' : 'hidden',
+            transformOrigin: align === 'right' ? 'top right' : 'top left',
+          }}
+          className={cn(
+            'z-50 min-w-[200px] bg-white border border-slate-200 rounded-md overflow-hidden shadow-md',
+            closing ? 'ui-menu-out pointer-events-none' : 'ui-menu-in'
+          )}
           role="menu"
         >
           <div className="py-1">
@@ -95,12 +113,12 @@ export function Dropdown({ trigger, items, align = 'right', className }: Dropdow
                     setOpen(false);
                   }}
                   className={cn(
-                    'w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors',
+                    'w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors duration-100',
                     item.disabled
                       ? 'text-slate-400 cursor-not-allowed'
                       : item.destructive
-                        ? 'text-rose-700 hover:bg-rose-50'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'text-rose-700 hover:bg-rose-50 active:bg-rose-100/60'
+                        : 'text-slate-700 hover:bg-slate-50 active:bg-slate-100'
                   )}
                   role="menuitem"
                 >

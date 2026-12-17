@@ -16,6 +16,7 @@ import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -205,24 +206,28 @@ export function OutboxPage() {
           data={documents}
           keyExtractor={document => document.id}
           emptyState={
-            <EmptyState
-              icon={<Send className="h-7 w-7" />}
-              title={!user.officeId ? 'No office assigned' : loading ? 'Loading outbox…' : hasFilters ? 'No matching documents' : 'Outbox is empty'}
-              description={
-                hasFilters
-                  ? 'No outgoing documents match the current filters.'
-                  : 'Documents originating from your office or registered by you will appear here.'
-              }
-              action={
-                hasFilters ? (
-                  <Button variant="outline" onClick={resetFilters}>Reset filters</Button>
-                ) : hasPermission('documents.create') ? (
-                  <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
-                    Register Document
-                  </Button>
-                ) : null
-              }
-            />
+            loading && user.officeId ? (
+              <LoadingState label="Loading outbox…" />
+            ) : (
+              <EmptyState
+                icon={<Send className="h-7 w-7" />}
+                title={!user.officeId ? 'No office assigned' : hasFilters ? 'No matching documents' : 'Outbox is empty'}
+                description={
+                  hasFilters
+                    ? 'No outgoing documents match the current filters.'
+                    : 'Documents originating from your office or registered by you will appear here.'
+                }
+                action={
+                  hasFilters ? (
+                    <Button variant="outline" onClick={resetFilters}>Reset filters</Button>
+                  ) : hasPermission('documents.create') ? (
+                    <Button className="!bg-[#0060d0] hover:!bg-[#0052b4] !text-white" leftIcon={<Send className="h-4 w-4" />} onClick={openRegistration}>
+                      Register Document
+                    </Button>
+                  ) : null
+                }
+              />
+            )
           }
           columns={[
             {

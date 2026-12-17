@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { usePresence } from '@/hooks/usePresence';
 
 interface ModalProps {
   open: boolean;
@@ -38,6 +39,8 @@ export function Modal({
   headerActions,
   bodyClassName,
 }: ModalProps) {
+  const { mounted, state } = usePresence(open, 140);
+
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -52,12 +55,22 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
+
+  const closing = state === 'closed';
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center p-4',
+        closing && 'pointer-events-none'
+      )}
+    >
       <div
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+        className={cn(
+          'absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]',
+          closing ? 'ui-backdrop-out' : 'ui-backdrop-in'
+        )}
         onClick={onClose}
         aria-hidden
       />
@@ -66,6 +79,7 @@ export function Modal({
         aria-modal="true"
         className={cn(
           'relative bg-white rounded-[2px] border border-slate-200 w-full overflow-hidden flex flex-col max-h-[90vh]',
+          closing ? 'ui-modal-out' : 'ui-modal-in',
           sizeStyles[size],
           contentClassName,
         )}
@@ -86,7 +100,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />

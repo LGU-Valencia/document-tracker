@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { cn } from '@/lib/utils';
 import type { RoleSummary } from '@/features/system-admin/roles-permissions/types/role';
 
@@ -12,7 +13,7 @@ interface RoleListProps {
 
 export function RoleList({ roles, selectedId, onSelect, loading }: RoleListProps) {
   if (loading) {
-    return <p className="text-sm text-muted-foreground px-3 py-6 text-center">Loading roles…</p>;
+    return <LoadingState compact label="Loading roles…" className="px-3 py-6 text-muted-foreground" />;
   }
   if (roles.length === 0) {
     return <p className="text-sm text-muted-foreground px-3 py-6 text-center">No roles defined.</p>;

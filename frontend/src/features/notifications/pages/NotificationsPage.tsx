@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Tabs } from '@/components/ui/Tabs';
 import { Button } from '@/components/ui/Button';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import {
@@ -186,7 +187,7 @@ export function NotificationsPage() {
 
         <div className="divide-y divide-slate-100">
           {loading && items.length === 0 ? (
-            <p className="text-sm text-slate-500 py-10 text-center">Loading notifications…</p>
+            <LoadingState label="Loading notifications…" className="py-10" />
           ) : sorted.length === 0 ? (
             <NotificationEmpty
               icon={<Bell className="w-7 h-7" />}

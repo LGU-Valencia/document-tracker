@@ -38,7 +38,11 @@ export function AppLayout({ children }: AppLayoutProps) {
         <SidebarInset>
           <Header />
           <main className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-6 py-6 max-w-[1600px] w-full mx-auto">
-            {blocked ? null : (children ?? <Outlet />)}
+            {blocked ? null : (
+              <div key={location.pathname} className="ui-page-enter">
+                {children ?? <Outlet />}
+              </div>
+            )}
           </main>
         </SidebarInset>
       </DocumentRegistrationModalProvider>

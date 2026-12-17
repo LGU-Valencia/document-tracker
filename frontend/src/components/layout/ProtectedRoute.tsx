@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '@/features/authentication/hooks/useAuth';
 import { ShieldAlert } from 'lucide-react';
+import { LoadingState } from '@/components/ui/LoadingState';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -13,7 +14,11 @@ export function ProtectedRoute({ children, permission, roles }: ProtectedRoutePr
   const { isAuthenticated, loading, user, hasPermission } = useAuth();
 
   if (loading) {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <LoadingState label="Loading…" className="py-0" />
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

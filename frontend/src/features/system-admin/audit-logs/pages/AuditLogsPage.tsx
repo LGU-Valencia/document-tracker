@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/hooks/useToast';
 import { usePagination } from '@/hooks/usePagination';
@@ -133,7 +134,7 @@ export function AuditLogsPage() {
 
         <div className="divide-y divide-slate-100">
           {loading && items.length === 0 ? (
-            <p className="text-sm text-slate-500 py-12 text-center">Loading audit logs…</p>
+            <LoadingState label="Loading audit logs…" />
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={<History className="h-7 w-7" />}

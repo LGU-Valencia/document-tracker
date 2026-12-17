@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -135,7 +136,13 @@ export function ServiceRequestsPage() {
           sortKey="date"
           sortDirection={sortDir}
           onSort={() => setSortDir(d => (d === 'asc' ? 'desc' : 'asc'))}
-          emptyState={<div className="py-12 text-center text-sm text-slate-500">{loading ? 'Loading…' : 'No service requests found.'}</div>}
+          emptyState={
+            loading ? (
+              <LoadingState label="Loading service requests…" />
+            ) : (
+              <div className="py-12 text-center text-sm text-slate-500">No service requests found.</div>
+            )
+          }
           columns={[
             { key: 'ref', header: 'Reference', cell: r => <span className="font-mono text-xs font-semibold text-brand-700" title={r.ticketNo}>{r.ticketNo.split('-').slice(0, 3).join('-')}</span> },
             { key: 'who', header: 'Requester / Office', cell: r => <div><p className="font-medium text-slate-900">{r.name}</p><p className="text-xs text-slate-500">{r.office}</p></div> },

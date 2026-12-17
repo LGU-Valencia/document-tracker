@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,7 @@ interface Toast {
   title: string;
   description?: string;
   variant: ToastVariant;
+  closing?: boolean;
 }
 
 interface ToastContextValue {
@@ -31,9 +32,31 @@ const variantStyles: Record<ToastVariant, { icon: typeof CheckCircle2; bar: stri
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const removalTimers = useRef<Map<string, number>>(new Map());
+  const closingIds = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const timers = removalTimers.current;
+    return () => {
+      timers.forEach(timer => window.clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const dismiss = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    if (closingIds.current.has(id)) return;
+    closingIds.current.add(id);
+    setToasts(prev => prev.map(t => (t.id === id ? { ...t, closing: true } : t)));
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => {
+      removalTimers.current.delete(id);
+      closingIds.current.delete(id);
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, reduceMotion ? 0 : 150);
+    removalTimers.current.set(id, timer);
   }, []);
 
   const push = useCallback((toast: Omit<Toast, 'id'>) => {
@@ -53,7 +76,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed top-4 right-4 z-[60] flex flex-col gap-2 w-[360px] max-w-[calc(100vw-2rem)]">
+      <div
+        className="fixed top-4 right-4 z-[60] flex flex-col gap-2 w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {toasts.map(t => {
           const Icon = variantStyles[t.variant].icon;
           return (
@@ -61,8 +88,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={t.id}
               role="status"
               className={cn(
-                'bg-white border border-slate-200 rounded-lg overflow-hidden flex',
-                'animate-in fade-in slide-in-from-right-4'
+                'pointer-events-auto bg-white border border-slate-200 rounded-lg overflow-hidden flex shadow-sm',
+                t.closing ? 'ui-toast-out' : 'ui-toast-in'
               )}
             >
               <div className={cn('w-1 shrink-0', variantStyles[t.variant].bar)} />
@@ -77,7 +104,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(t.id)}
-                  className="text-slate-400 hover:text-slate-600 shrink-0"
+                  className="text-slate-400 hover:text-slate-600 shrink-0 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                   aria-label="Dismiss"
                 >
                   <X className="w-4 h-4" />

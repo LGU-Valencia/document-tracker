@@ -18,6 +18,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { StatusBadge, PriorityBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { useDocuments } from '@/features/documents/hooks/useDocuments';
 import { useRecentNotifications } from '@/features/notifications/hooks/useRecentNotifications';
@@ -213,7 +214,7 @@ export function DashboardPage() {
               <Link
                 to={`/documents?status=${status}`}
                 key={status}
-                className="group p-3.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-brand-50/30 transition-colors"
+                className="group p-3.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-brand-50/30 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between mb-2">
                   <StatusBadge status={status} className="!text-[10px] !px-1.5 !py-0" />
@@ -246,17 +247,14 @@ export function DashboardPage() {
           </div>
           <div className="px-5 pb-5 space-y-1 max-h-[280px] overflow-y-auto scrollbar-thin">
             {notificationsLoading ? (
-              <div className="py-8 text-center">
-                <Bell className="w-6 h-6 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm text-slate-500">Loading notifications…</p>
-              </div>
+              <LoadingState compact label="Loading notifications…" className="py-8" />
             ) : recentNotifications.length === 0 ? (
-              <div className="py-8 text-center">
+              <div className="ui-fade-in py-8 text-center">
                 <Bell className="w-6 h-6 text-slate-300 mx-auto mb-2" />
                 <p className="text-sm text-slate-500">No notifications yet</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 -mx-5 px-5">
+              <div className="ui-fade-in divide-y divide-slate-100 -mx-5 px-5">
                 {recentNotifications.map(n => (
                   <button
                     key={n.id}
@@ -265,7 +263,7 @@ export function DashboardPage() {
                       setSelectedNotification(n);
                       markReadNotification(n.id);
                     }}
-                    className="w-full text-left flex items-start gap-3 py-3 group hover:bg-slate-50 rounded-md -mx-2 px-2 transition-colors"
+                    className="w-full text-left flex items-start gap-3 py-3 group hover:bg-slate-50 active:bg-slate-100/70 rounded-md -mx-2 px-2 transition-colors duration-150"
                   >
                     <span className="w-2 h-2 mt-1.5 rounded-full shrink-0 bg-brand-500" />
                     <span className="flex-1 min-w-0">
@@ -301,7 +299,7 @@ export function DashboardPage() {
                 <li key={step} className="flex items-stretch flex-1">
                   <Link
                     to={`/documents?status=${step}`}
-                    className="group flex-1 min-w-0 px-3 py-2.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-slate-50/60 transition-colors"
+                    className="group flex-1 min-w-0 px-3 py-2.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-slate-50/60 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -383,7 +381,7 @@ export function DashboardPage() {
                 <Link
                   key={doc.id}
                   to={`/documents/${doc.id}`}
-                  className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors group"
+                  className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 active:bg-slate-100/70 transition-colors duration-150 group"
                 >
                   <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />

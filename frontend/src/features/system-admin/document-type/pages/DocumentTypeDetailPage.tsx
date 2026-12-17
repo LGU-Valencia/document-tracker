@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -144,9 +145,7 @@ export function DocumentTypeDetailPage() {
           Back to Document Types
         </Link>
         <Card>
-          <div className="py-12 text-center text-sm text-slate-500">
-            Loading document type…
-          </div>
+          <LoadingState label="Loading document type…" />
         </Card>
       </div>
     );

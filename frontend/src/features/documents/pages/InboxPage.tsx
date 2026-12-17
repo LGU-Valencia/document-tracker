@@ -14,6 +14,7 @@ import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -162,15 +163,19 @@ export function InboxPage() {
           data={documents}
           keyExtractor={document => document.id}
           emptyState={
-            <EmptyState
-              icon={<Inbox className="h-7 w-7" />}
-              title={!user.officeId ? 'No office assigned' : loading ? 'Loading inbox…' : 'Your inbox is empty'}
-              description={
-                !user.officeId
-                  ? 'Ask an administrator to assign your account to an office.'
-                  : 'No incoming documents match the current filter.'
-              }
-            />
+            loading && user.officeId ? (
+              <LoadingState label="Loading inbox…" />
+            ) : (
+              <EmptyState
+                icon={<Inbox className="h-7 w-7" />}
+                title={!user.officeId ? 'No office assigned' : 'Your inbox is empty'}
+                description={
+                  !user.officeId
+                    ? 'Ask an administrator to assign your account to an office.'
+                    : 'No incoming documents match the current filter.'
+                }
+              />
+            )
           }
           columns={[
             {
