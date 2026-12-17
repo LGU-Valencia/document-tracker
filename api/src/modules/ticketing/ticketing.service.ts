@@ -193,9 +193,9 @@ export class TicketingService {
 
   /** Public: the requester submits the Service Request Form. */
   async createServiceRequestPublic(body: Record<string, any>): Promise<{ ticketNo: string }> {
-    const email = await this.otp.assertVerified(body.email, body.emailToken);
+    const { email, consentAt } = await this.otp.assertVerified(body.email, body.emailToken);
     const base = this.serviceData(body, true);
-    const data = { ...base, priority: 'medium', requester: { ...base.requester, email } };
+    const data = { ...base, priority: 'medium', requester: { ...base.requester, email, privacyConsentAt: consentAt } };
     const ticketNo = await this.nextRef('SR');
     let row: any;
     try {
@@ -254,7 +254,8 @@ export class TicketingService {
         expect('pending');
         data.status = 'accepted';
         events.push({ type: 'accepted', actorName: actor.name });
-        // The initial diagnosis is recorded by the assigned technician, not during acceptance.
+        const diagnosis = str(body.diagnosis, 2000);
+        if (diagnosis) resolution = { diagnosis };
         if (PRIORITIES.includes(body.priority)) data.priority = body.priority;
         break;
       }
@@ -335,6 +336,11 @@ export class TicketingService {
     const started = this.lastEvent(r, 'started');
     const completed = this.lastEvent(r, 'completed');
     const received = this.lastEvent(r, 'received');
+    const mins = (from: unknown, to: unknown): number | null => {
+      if (!from || !to) return null;
+      const ms = new Date(to as string).getTime() - new Date(from as string).getTime();
+      return Number.isFinite(ms) && ms >= 0 ? Math.round(ms / 60000) : null;
+    };
     return {
       id: r.id,
       ticketNo: r.ticketNo,
@@ -370,13 +376,17 @@ export class TicketingService {
       accomplishedAt: iso(completed?.at),
       receivedAt: iso(received?.at),
       receivedBy: received?.actorName ?? null,
+      // Minutes between the recorded steps (null until both steps exist).
+      waitingMinutes: mins(r.createdAt, started?.at),
+      workingMinutes: mins(started?.at, completed?.at),
+      totalMinutes: mins(r.createdAt, completed?.at),
     };
   }
 
   // ---------------------------------------------------------------- borrow: create
   /** Public: the request letter (step 1). */
   async createBorrowRequestPublic(body: Record<string, any>): Promise<{ refNo: string }> {
-    const email = await this.otp.assertVerified(body.email, body.emailToken);
+    const { email, consentAt } = await this.otp.assertVerified(body.email, body.emailToken);
     const data = {
       equipmentRequested: requireStr(body.equipmentRequested, 'Equipment requested', 300),
       activity: requireStr(body.activity, 'Activity', 300),
@@ -389,6 +399,7 @@ export class TicketingService {
           name: requireStr(body.name, 'Name', 200),
           contactNumber: str(body.contactNumber, 60),
           email,
+          privacyConsentAt: consentAt,
         },
       },
     };
@@ -661,6 +672,7 @@ export class TicketingService {
           submitted: f.createdAt, accepted: f.acceptedAt, assigned: f.assignedAt,
           inProgress: f.startedAt, completed: f.accomplishedAt, received: f.receivedAt,
         },
+        resolution: { waitingMinutes: f.waitingMinutes, workingMinutes: f.workingMinutes, totalMinutes: f.totalMinutes },
       };
     }
     if (ref.startsWith('BR-')) {

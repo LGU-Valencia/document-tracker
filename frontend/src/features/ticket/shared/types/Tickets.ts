@@ -139,4 +139,5 @@ export interface TrackResult {
   handledBy?: string | null
   section?: string | null
   times: Record<string, string | null>
+  resolution?: { waitingMinutes: number | null; workingMinutes: number | null; totalMinutes: number | null }
 }

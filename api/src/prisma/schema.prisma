@@ -530,6 +530,7 @@ model TicketRequester {
   office        String?
   contactNumber String?
   email         String?
+  privacyConsentAt DateTime?
 
   serviceRequests TicketServiceRequest[]
   borrowRequests  TicketBorrowRequest[]
@@ -682,6 +683,7 @@ model TicketEmailOtp {
   attempts       Int       @default(0)
   tokenHash      String?
   tokenExpiresAt DateTime?
+  consentAt      DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

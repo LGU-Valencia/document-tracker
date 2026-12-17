@@ -43,8 +43,9 @@ export class TicketingOtpService {
     return x.length === y.length && timingSafeEqual(x, y);
   }
 
-  async sendCode(emailRaw: unknown): Promise<{ email: string; expiresInMinutes: number; resendAfterSeconds: number }> {
+  async sendCode(emailRaw: unknown, consent?: unknown): Promise<{ email: string; expiresInMinutes: number; resendAfterSeconds: number }> {
     const email = TicketingOtpService.normalize(emailRaw);
+    if (consent !== true) throw new BadRequestException('Please agree to the Privacy Notice to continue.');
     const now = new Date();
     const existing = await this.db.findUnique({ where: { email } });
     if (existing) {
@@ -58,6 +59,7 @@ export class TicketingOtpService {
       codeHash: this.hash(`${email}:${code}`),
       expiresAt: new Date(now.getTime() + CODE_TTL_MIN * 60_000),
       lastSentAt: now,
+      consentAt: now,
       attempts: 0,
       tokenHash: null,
       tokenExpiresAt: null,
@@ -114,8 +116,8 @@ export class TicketingOtpService {
     return { email, token, expiresAt: tokenExpiresAt.toISOString() };
   }
 
-  /** Throws unless this email + token pair was verified recently. Returns the normalized email. */
-  async assertVerified(emailRaw: unknown, tokenRaw: unknown): Promise<string> {
+  /** Throws unless this email + token pair was verified recently. Returns the normalized email and when the client agreed to the Privacy Notice. */
+  async assertVerified(emailRaw: unknown, tokenRaw: unknown): Promise<{ email: string; consentAt: Date | null }> {
     let email: string;
     try { email = TicketingOtpService.normalize(emailRaw); } catch { throw new ForbiddenException('Please verify your email first.'); }
     const token = typeof tokenRaw === 'string' ? tokenRaw : '';
@@ -126,6 +128,6 @@ export class TicketingOtpService {
     ) {
       throw new ForbiddenException('Your email verification expired. Please verify your email again.');
     }
-    return email;
+    return { email, consentAt: row.consentAt ?? null };
   }
 }

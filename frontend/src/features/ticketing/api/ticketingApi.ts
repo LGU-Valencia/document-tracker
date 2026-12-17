@@ -34,6 +34,9 @@ export interface ServiceRow {
   assignedAt: string | null;
   assignedBy: string | null;
   startedAt: string | null;
+  waitingMinutes?: number | null;
+  workingMinutes?: number | null;
+  totalMinutes?: number | null;
   accomplishedAt: string | null;
   receivedAt: string | null;
   receivedBy: string | null;
