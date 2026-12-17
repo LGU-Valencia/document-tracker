@@ -63,7 +63,7 @@ export function ForgotPasswordPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+        <div className="ui-page-enter rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
           <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-brand-100">
             <KeyRound className="h-5 w-5 text-brand-600" />
           </div>

@@ -60,7 +60,7 @@ export function LoginPage() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 px-6 py-12 sm:px-10">
       <div className="w-full max-w-[26rem]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+        <div className="ui-page-enter rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
           <header>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h2>
             <p className="mt-1.5 text-sm text-slate-500">

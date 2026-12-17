@@ -28,7 +28,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
         <button
           type="button"
           onClick={() => onChange('')}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center text-slate-400 hover:text-slate-600 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           aria-label="Clear search"
         >
           <X className="w-3.5 h-3.5" />

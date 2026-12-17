@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import { trackPath } from '@/app/ticketRoutes';
 import { CopyRefButton } from '@/components/ui/CopyRefButton';
@@ -30,6 +31,9 @@ const KIND_LABELS: Record<SuccessModalProps['kind'], { heading: string; message:
   },
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * Large animated success confirmation shown only after the backend confirms
  * the submission. Includes a drawn checkmark, subtle confetti, the ticket
@@ -39,26 +43,71 @@ const KIND_LABELS: Record<SuccessModalProps['kind'], { heading: string; message:
  * - Only rendered when `open` is true and `refNo` is non-empty.
  */
 export function SuccessModal({ open, refNo, kind, heading, message, showTrack = true, onClose }: SuccessModalProps) {
+  const headingId = useId();
+  const messageId = useId();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || !refNo) return;
     const prev = document.body.style.overflow;
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', handleEsc);
+
+    const focusTimer = window.setTimeout(() => {
+      const card = cardRef.current;
+      if (!card) return;
+      const firstFocusable = card.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstFocusable ?? card).focus({ preventScroll: true });
+    }, 0);
+
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', handleEsc);
+      window.clearTimeout(focusTimer);
+      if (prevFocus && document.contains(prevFocus)) {
+        prevFocus.focus({ preventScroll: true });
+      }
     };
-  }, [open, onClose]);
+  }, [open, refNo]);
 
   if (!open || !refNo) return null;
   const copy = KIND_LABELS[kind] ?? KIND_LABELS['service-request'];
 
+  const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab') return;
+    const card = cardRef.current;
+    if (!card) return;
+    const focusables = Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    if (focusables.length === 0) {
+      e.preventDefault();
+      card.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   return createPortal(
-    <div className="success-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="success-modal-heading">
-      <div className="success-modal-card">
+    <div className="success-modal-overlay" role="dialog" aria-modal="true" aria-labelledby={headingId} aria-describedby={messageId}>
+      <div
+        ref={cardRef}
+        className="success-modal-card"
+        tabIndex={-1}
+        onKeyDown={handleKeyDown}
+      >
         <button type="button" className="success-modal-close" onClick={onClose} aria-label="Close">
           <X className="h-5 w-5" />
         </button>
@@ -78,8 +127,8 @@ export function SuccessModal({ open, refNo, kind, heading, message, showTrack = 
           ))}
         </div>
 
-        <h2 id="success-modal-heading" className="success-modal-title">{heading ?? copy.heading}</h2>
-        <p className="success-modal-message">{message ?? copy.message}</p>
+        <h2 id={headingId} className="success-modal-title">{heading ?? copy.heading}</h2>
+        <p id={messageId} className="success-modal-message">{message ?? copy.message}</p>
 
         <div className="success-ref-row">
           <span className="success-ref">{refNo}</span>

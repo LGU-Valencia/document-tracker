@@ -59,7 +59,9 @@ export function TicketPublicLayout() {
         </div>
       </nav>
       {isForm && <PhoneContact />}
-      <Outlet />
+      <div key={pathname} className="ui-page-enter">
+        <Outlet />
+      </div>
     </div>
   )
 }

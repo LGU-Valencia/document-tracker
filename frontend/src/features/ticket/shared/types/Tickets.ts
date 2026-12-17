@@ -22,28 +22,8 @@ export interface Section {
   name: string
 }
 
-/** Service Request Form flow. */
-export const SR_STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  accepted: 'Accepted',
-  assigned: 'Assigned',
-  in_progress: 'In progress',
-  completed: 'Completed',
-  received: 'Client received',
-  rejected: 'Rejected',
-}
-
-/** Borrow Slip flow. */
-export const BR_STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending review',
-  accepted: 'Accepted',
-  slip_submitted: 'Slip filled out',
-  released: 'Item released',
-  returned: 'Item returned',
-  client_signed: 'Client signed',
-  completed: 'Completed',
-  rejected: 'Rejected',
-}
+/** Shared status labels (single source of truth used by staff and requester views). */
+export { SR_STATUS_LABELS, BR_STATUS_LABELS } from '@/features/ticketing/workflow'
 
 export interface ServiceTicket {
   id: string

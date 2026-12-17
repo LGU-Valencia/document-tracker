@@ -5,6 +5,7 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import { Download } from 'lucide-react';
 import { renderAsync } from 'docx-preview';
 import { attachmentsService } from '@/features/documents/services/documents.service';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { API_BASE_URL } from '@/lib/apiConfig';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -112,13 +113,13 @@ export function AttachmentPreview({ attachmentId }: { attachmentId: string }) {
       {error ? (
         <p className="text-sm text-rose-600 py-10">{error}</p>
       ) : !blobUrl || !kind ? (
-        <p className="text-sm text-slate-500 py-10">Loading…</p>
+        <LoadingState compact label="Loading…" className="py-10" />
       ) : kind === 'pdf' ? (
         <Document
           file={blobUrl}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
           onLoadError={err => setError(err.message)}
-          loading={<p className="text-sm text-slate-500 py-10">Loading PDF…</p>}
+          loading={<LoadingState compact label="Loading PDF…" className="py-10" />}
         >
           <Page pageNumber={pageNumber} width={Math.min(window.innerWidth - 160, 820)} />
         </Document>

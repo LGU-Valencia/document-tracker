@@ -22,6 +22,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -337,9 +338,7 @@ export function UsersPage() {
                 }
               />
             ) : showLoading ? (
-              <div className="py-12 text-center text-sm text-slate-500">
-                Loading users…
-              </div>
+              <LoadingState label="Loading users…" />
             ) : null
           }
           columns={[

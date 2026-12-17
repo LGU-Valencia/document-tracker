@@ -371,7 +371,7 @@ export function DocumentsListPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 min-w-0">
             <Select
               label="Status"
               value={statusFilter}
@@ -578,11 +578,12 @@ export function DocumentsListPage() {
               header: '',
               width: '52px',
               align: 'right',
+              stickyRight: true,
               cell: d => (
                 <Dropdown
                   align="right"
                   trigger={
-                    <button className="p-1.5 hover:bg-slate-100 rounded" aria-label="Actions">
+                    <button className="ui-focusable p-1.5 hover:bg-slate-100 rounded" aria-label={`Actions for ${d.trackingNumber}`}>
                       <MoreVertical className="w-4 h-4 text-slate-500" />
                     </button>
                   }

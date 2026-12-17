@@ -43,7 +43,9 @@ export function useServiceRequestForm() {
   const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES)
   const [sealMissing, setSealMissing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
   const [submitted, setSubmitted] = useState(false)
+  const [successOpen, setSuccessOpen] = useState(false)
   const [ticketNo, setTicketNo] = useState('')
   const [apiError, setApiError] = useState('')
   const [validationError, setValidationError] = useState('')
@@ -54,6 +56,7 @@ export function useServiceRequestForm() {
     syncFieldOnChange,
     validateAll,
     resetValidation,
+    isFieldValid,
   } = useFormValidation(SERVICE_REQUEST_SCHEMA)
 
   useEffect(() => {
@@ -79,6 +82,7 @@ export function useServiceRequestForm() {
     const nextForm = { ...formRef.current, [key]: value }
     formRef.current = nextForm
     setForm(nextForm)
+    if (apiError) setApiError('')
     if (isValidatedKey(key)) {
       syncFieldOnChange(key, nextForm, { revalidateIfTouched: key === 'office' })
     }
@@ -90,16 +94,18 @@ export function useServiceRequestForm() {
 
   const handleSubmit = async (): Promise<ServiceRequestFieldErrors | null> => {
     setSubmitted(false)
+    setSuccessOpen(false)
     setApiError('')
     const current = formRef.current
     const nextErrors = validateAll(current)
+    const errorCount = Object.keys(nextErrors).length
 
-    if (Object.keys(nextErrors).length > 0) {
-      if (nextErrors.office || nextErrors.name || nextErrors.requestDetails) {
-        setValidationError('Please fill in Office, Name, and Request Details first.')
-      } else {
-        setValidationError('Please fix the highlighted field before submitting.')
-      }
+    if (errorCount > 0) {
+      setValidationError(
+        errorCount === 1
+          ? 'Please fix the highlighted field before submitting.'
+          : `Please fix the ${errorCount} highlighted fields before submitting.`,
+      )
       return nextErrors
     }
 
@@ -107,8 +113,10 @@ export function useServiceRequestForm() {
     return null
   }
 
-  /** The actual API call, executed only after the user confirms the submission. */
-  const confirmSubmit = async (): Promise<ServiceRequestFieldErrors | null> => {
+  /** The actual API call, executed only after the user confirms the submission. Returns true on success. */
+  const confirmSubmit = async (): Promise<boolean> => {
+    if (submittingRef.current) return false
+    submittingRef.current = true
     setSubmitted(false)
     setApiError('')
     const current = formRef.current
@@ -120,24 +128,29 @@ export function useServiceRequestForm() {
       formRef.current = emptyForm
       setForm(emptyForm)
       resetValidation()
+      setValidationError('')
       setSubmitted(true)
-      return null
+      setSuccessOpen(true)
+      return true
     } catch (e) {
       setApiError(e instanceof Error ? e.message : 'Could not submit your request. Please try again.')
-      return null
+      return false
     } finally {
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
 
+  const resetSubmitted = () => setSuccessOpen(false)
+
   const clearForm = () => {
-    if (window.confirm('Clear every field on this form?')) {
-      formRef.current = emptyForm
-      setForm(emptyForm)
-      resetValidation()
-      setValidationError('')
-      setApiError('')
-    }
+    formRef.current = emptyForm
+    setForm(emptyForm)
+    resetValidation()
+    setValidationError('')
+    setApiError('')
+    setSubmitted(false)
+    setSuccessOpen(false)
   }
 
   return {
@@ -150,12 +163,15 @@ export function useServiceRequestForm() {
     onSealError: () => setSealMissing(true),
     submitting,
     submitted,
+    successOpen,
     ticketNo,
     error: validationError || apiError,
+    apiError,
     fieldErrors,
+    isFieldValid,
     handleSubmit,
     confirmSubmit,
-    resetSubmitted: () => setSubmitted(false),
+    resetSubmitted,
     clearForm,
   }
 }

@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -37,6 +33,13 @@
     --sidebar-accent-foreground: 222 47% 11%;
     --sidebar-border: 214 32% 91%;
     --sidebar-ring: 214 100% 41%;
+
+    /* Motion tokens (Phase 1) */
+    --motion-fast: 120ms;
+    --motion-base: 180ms;
+    --motion-slow: 240ms;
+    --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
   }
 
   html {
@@ -68,13 +71,6 @@
     border-color: hsl(var(--border));
   }
 
-  *,
-  *::before,
-  *::after {
-    box-shadow: none !important;
-    -webkit-box-shadow: none !important;
-  }
-
   ::selection {
     @apply bg-brand-200 text-brand-900;
   }
@@ -99,5 +95,282 @@
   *::-webkit-scrollbar-track,
   *::-webkit-scrollbar-thumb {
     background: transparent;
+  }
+}
+
+/* =====================================================================
+   Phase 1 motion primitives — subtle, lightweight, reduced-motion aware
+   ===================================================================== */
+
+/* Thin scrollbar only where explicitly requested (long lists, modal bodies). */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgb(203 213 225);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgb(148 163 184);
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ui-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ui-page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ui-row-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-modal-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ui-modal-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(4px) scale(0.98); }
+}
+
+@keyframes ui-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ui-menu-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-2px) scale(0.98); }
+}
+
+@keyframes ui-toast-in {
+  from { opacity: 0; transform: translateX(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ui-toast-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(16px) scale(0.98); }
+}
+
+@keyframes ui-tooltip-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ui-tooltip-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes ui-sheet-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes ui-sheet-out-left {
+  from { transform: none; }
+  to { transform: translateX(-100%); }
+}
+@keyframes ui-sheet-in-right {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes ui-sheet-out-right {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+@keyframes ui-sheet-in-top {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+@keyframes ui-sheet-out-top {
+  from { transform: none; }
+  to { transform: translateY(-100%); }
+}
+@keyframes ui-sheet-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes ui-sheet-out-bottom {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+
+.ui-fade-in {
+  animation: ui-fade-in var(--motion-base) ease-out both;
+}
+
+.ui-page-enter {
+  animation: ui-page-in 220ms var(--motion-ease-out) both;
+}
+
+.ui-backdrop-in {
+  animation: ui-fade-in var(--motion-base) ease-out both;
+}
+.ui-backdrop-out {
+  animation: ui-fade-out var(--motion-fast) ease-in both;
+}
+
+.ui-modal-in {
+  animation: ui-modal-in var(--motion-base) var(--motion-ease-out) both;
+}
+.ui-modal-out {
+  animation: ui-modal-out 140ms var(--motion-ease-in) both;
+}
+
+.ui-menu-in {
+  animation: ui-menu-in 140ms var(--motion-ease-out) both;
+}
+.ui-menu-out {
+  animation: ui-menu-out 110ms var(--motion-ease-in) both;
+}
+
+.ui-toast-in {
+  animation: ui-toast-in 200ms var(--motion-ease-out) both;
+}
+.ui-toast-out {
+  animation: ui-toast-out 150ms var(--motion-ease-in) both;
+}
+
+.ui-tooltip-content[data-state='delayed-open'],
+.ui-tooltip-content[data-state='instant-open'] {
+  animation: ui-tooltip-in 130ms ease-out both;
+}
+.ui-tooltip-content[data-state='closed'] {
+  animation: ui-tooltip-out 90ms ease-in both;
+}
+
+.ui-sheet-overlay[data-state='open'] {
+  animation: ui-fade-in var(--motion-base) ease-out both;
+}
+.ui-sheet-overlay[data-state='closed'] {
+  animation: ui-fade-out 140ms ease-in both;
+}
+.ui-sheet-content[data-state='open'] {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--motion-ease-out);
+  animation-fill-mode: both;
+}
+.ui-sheet-content[data-state='closed'] {
+  animation-duration: var(--motion-fast);
+  animation-timing-function: var(--motion-ease-in);
+  animation-fill-mode: both;
+}
+.ui-sheet-content[data-state='open'][data-side='left'] { animation-name: ui-sheet-in-left; }
+.ui-sheet-content[data-state='closed'][data-side='left'] { animation-name: ui-sheet-out-left; }
+.ui-sheet-content[data-state='open'][data-side='right'] { animation-name: ui-sheet-in-right; }
+.ui-sheet-content[data-state='closed'][data-side='right'] { animation-name: ui-sheet-out-right; }
+.ui-sheet-content[data-state='open'][data-side='top'] { animation-name: ui-sheet-in-top; }
+.ui-sheet-content[data-state='closed'][data-side='top'] { animation-name: ui-sheet-out-top; }
+.ui-sheet-content[data-state='open'][data-side='bottom'] { animation-name: ui-sheet-in-bottom; }
+.ui-sheet-content[data-state='closed'][data-side='bottom'] { animation-name: ui-sheet-out-bottom; }
+
+/* Table bodies fade in gently as data arrives. */
+tbody tr.ui-row-in {
+  animation: ui-row-in 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   Phase 5 — responsive polish, touch, and accessibility helpers
+   ===================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Prevent iOS Safari from zooming into 16px+ form controls on focus. */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Keep the page behind overlays from scrolling on touch devices. */
+body.modal-open,
+body.sheet-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Smooth, momentum scrolling for horizontal table/card scroll areas. */
+.ui-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/* Visible keyboard focus for custom interactive elements (row menus, chips,
+   dots) that rely on Tailwind focus-visible rings. */
+.ui-focusable:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+/* Guarantee long reference numbers, ticket ids, and descriptions wrap
+   instead of pushing the page width. */
+.ui-break-words {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Dialog footers: stack primary-first on narrow screens, keep the row on sm+. */
+.ui-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+.ui-dialog-footer > * {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .ui-dialog-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .ui-dialog-footer > * {
+    width: auto;
+  }
+}
+
+/* Bottom sheets/drawers: never overflow a narrow screen and leave room for
+   the device gesture bar. */
+@media (max-width: 767px) {
+  [data-sidebar='sidebar'] {
+    max-width: calc(100vw - 1rem);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
   }
 }

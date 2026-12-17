@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Input';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useOfficeLookup, useUserLookup } from '@/hooks/useLookups';
@@ -42,8 +43,14 @@ import { useRecipientNote } from '@/features/documents/hooks/useRecipientNote';
 import { useDocumentDetail } from '@/features/documents/hooks/useDocumentDetail';
 import { DocumentTracker } from '@/features/documents/components/DocumentTracker';
 import { RecipientTracking } from '@/features/documents/components/RecipientTracking';
-import { AttachmentPreview } from '@/features/documents/components/AttachmentPreview';
 import type { DocumentStatus } from '@/types';
+
+// The preview pulls in react-pdf + docx-preview (≈1 MB), so it only loads
+// when the user actually opens an attachment preview.
+const AttachmentPreview = lazy(() =>
+  import('@/features/documents/components/AttachmentPreview').then(m => ({ default: m.AttachmentPreview })),
+);
+
 import type {
   DocumentAttachment,
   DocumentDetail,
@@ -99,7 +106,7 @@ export function DocumentDetailPage() {
   const [previewSize, setPreviewSize] = useState<'normal' | 'maximized'>('normal');
 
   if (documentLoading) {
-    return <div className="py-20 text-center text-sm text-slate-500">Loading documentâ€¦</div>;
+    return <LoadingState label="Loading document…" className="py-20" />;
   }
 
   if (!doc) {
@@ -321,7 +328,15 @@ export function DocumentDetailPage() {
       >
         {previewAtt && (
           <div className={previewSize === 'maximized' ? 'flex-1 overflow-y-auto' : 'min-h-[60vh]'}>
-            <AttachmentPreview attachmentId={previewAtt.id} />
+            <Suspense
+              fallback={
+                <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-live="polite">
+                  <span className="text-sm text-slate-500">Loading preview…</span>
+                </div>
+              }
+            >
+              <AttachmentPreview attachmentId={previewAtt.id} />
+            </Suspense>
           </div>
         )}
       </Modal>

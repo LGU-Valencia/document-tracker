@@ -18,3 +18,11 @@ export function formatStamp(value: string | null | undefined): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+
+/** "2 h 15 min" style text for a number of minutes. */
+export function formatMinutes(m: number | null | undefined): string {
+  if (m == null) return '—'
+  if (m < 1) return 'less than 1 min'
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60
+  return [d ? d + ' d' : '', h ? h + ' h' : '', r ? r + ' min' : ''].filter(Boolean).join(' ')
+}

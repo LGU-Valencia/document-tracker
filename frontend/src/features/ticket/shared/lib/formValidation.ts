@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { prefersReducedMotion } from '@/lib/motion'
 
 export type FieldErrors<K extends string> = Partial<Record<K, string>>
 export type FieldValidator<T, K extends string> = (values: T) => string | undefined
@@ -189,13 +190,33 @@ export function useFormValidation<T, K extends string>(
     setSubmittedOnce(false)
   }, [])
 
+  /**
+   * Subtle positive feedback helper: a field is valid once the user has
+   * interacted with it (or submitted), it has a meaningful value, and its
+   * current validator passes with no visible error.
+   */
+  const isFieldValid = useCallback(
+    (key: K, values: T): boolean => {
+      if (fieldErrors[key]) return false
+      if (!touched[key] && !submittedOnce) return false
+      if (schema[key](values) !== undefined) return false
+      const value = (values as Record<string, unknown>)[key as string]
+      if (typeof value === 'string') return value.trim().length > 0
+      if (Array.isArray(value)) return value.length > 0
+      return value !== undefined && value !== null
+    },
+    [fieldErrors, schema, submittedOnce, touched],
+  )
+
   return {
     fieldErrors,
+    touched,
     validateFieldOnBlur,
     syncFieldOnChange,
     syncErroredFields,
     validateAll,
     resetValidation,
+    isFieldValid,
   }
 }
 
@@ -204,7 +225,10 @@ export function focusFirstInvalidField(fieldIds: readonly string[]) {
   for (const id of fieldIds) {
     const el = document.getElementById(id)
     if (!el) continue
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'center',
+    })
     if (el instanceof HTMLElement) {
       const focusable = el.matches('input, select, textarea, button')
         ? el

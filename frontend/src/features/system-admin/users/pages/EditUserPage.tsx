@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Mail, Phone, Briefcase, User as UserIcon } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -182,7 +183,7 @@ export function EditUserPage() {
           Back to Users
         </Link>
         <Card>
-          <div className="py-12 text-center text-sm text-slate-500">Loading user…</div>
+          <LoadingState label="Loading user…" />
         </Card>
       </div>
     );

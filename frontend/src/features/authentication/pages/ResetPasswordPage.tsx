@@ -68,7 +68,7 @@ export function ResetPasswordPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+        <div className="ui-page-enter rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
           {missingToken ? (
             <div>
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 ring-1 ring-rose-100">

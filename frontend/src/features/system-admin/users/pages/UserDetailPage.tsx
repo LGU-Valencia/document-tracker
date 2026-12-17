@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -176,7 +177,7 @@ export function UserDetailPage() {
           Back to Users
         </Link>
         <Card>
-          <div className="py-12 text-center text-sm text-slate-500">Loading user…</div>
+          <LoadingState label="Loading user…" />
         </Card>
       </div>
     );

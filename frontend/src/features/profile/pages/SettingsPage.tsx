@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -250,7 +251,7 @@ export function SettingsPage() {
 
               <SettingsSection title="Active sessions" description="Devices currently signed in to your account." icon={<Activity className="h-5 w-5" />}
                 actions={sessions.sessions.filter(s => !s.current).length > 0 ? <Button variant="outline" size="sm" leftIcon={<Trash2 className="h-3.5 w-3.5" />} onClick={handleRevokeOtherSessions}>Revoke other sessions</Button> : undefined}>
-                {sessions.loading ? <p className="text-sm text-slate-500 py-6 text-center">Loading sessions…</p> : sessions.sessions.length === 0 ? <p className="text-sm text-slate-500 py-6 text-center">No active sessions found.</p> : (
+                {sessions.loading ? <LoadingState compact label="Loading sessions…" /> : sessions.sessions.length === 0 ? <p className="text-sm text-slate-500 py-6 text-center">No active sessions found.</p> : (
                   <div className="space-y-2.5">{sessions.sessions.map(s => <SessionItem key={s.id} session={s} onRevoke={() => handleRevokeSession(s.id)} />)}</div>
                 )}
               </SettingsSection>
@@ -358,7 +359,7 @@ export function SettingsPage() {
           {isAdmin && tab === 'health' && (
             <SettingsSection title="System health" description="Live backend and infrastructure status." icon={<Activity className="h-5 w-5" />}
               actions={<Button variant="outline" size="sm" leftIcon={<RefreshCw className="h-3.5 w-3.5" />} onClick={loadHealth} disabled={healthLoading}>{healthLoading ? 'Refreshing…' : 'Refresh'}</Button>}>
-              {!health && healthLoading ? <p className="text-sm text-slate-500 py-6 text-center">Loading health…</p> : health ? (
+              {!health && healthLoading ? <LoadingState compact label="Loading health…" /> : health ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                   <HealthItem label="Database" status={health.database.status === 'healthy' ? 'healthy' : 'unavailable'} value={health.database.size ?? 'Unavailable'} icon={<HardDrive className="h-4 w-4" />} />
                   <HealthItem label="API response" status="healthy" value={`${health.api.responseMs} ms`} icon={<Activity className="h-4 w-4" />} />
@@ -374,7 +375,7 @@ export function SettingsPage() {
           {isAdmin && tab === 'backup' && (
             <SettingsSection title="Backup & Restore" description="Create backups, review history, and restore when authorized." icon={<Database className="h-5 w-5" />}
               actions={<Button size="sm" leftIcon={<Download className="h-3.5 w-3.5" />} onClick={handleCreateBackup} disabled={!canEdit}>Create backup</Button>}>
-              {backupsLoading ? <p className="text-sm text-slate-500 py-6 text-center">Loading backups…</p> : backups.length === 0 ? (
+              {backupsLoading ? <LoadingState compact label="Loading backups…" /> : backups.length === 0 ? (
                 <p className="text-sm text-slate-500 py-6 text-center">No backups found.</p>
               ) : (
                 <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

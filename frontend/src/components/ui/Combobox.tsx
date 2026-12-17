@@ -222,7 +222,7 @@ export function Combobox({
               onClick={clear}
               tabIndex={-1}
               aria-label="Clear selection"
-              className="p-1 mr-1 text-slate-400 hover:text-slate-600 rounded"
+              className="p-1 mr-1 text-slate-400 hover:text-slate-600 rounded transition-colors duration-150"
             >
               <X className="w-4 h-4" />
             </button>
@@ -238,7 +238,8 @@ export function Combobox({
         {open && !disabled && (
           <div
             className={cn(
-              'absolute z-50 mt-1 w-full max-h-72 overflow-auto bg-white border border-slate-200 rounded-md shadow-lg',
+              'ui-menu-in absolute z-50 mt-1 w-full max-h-72 overflow-auto bg-white border border-slate-200 rounded-md shadow-lg origin-top',
+              'max-h-[min(18rem,calc(100dvh-1rem))]',
             )}
             ref={listRef}
             id={inputId ? `${inputId}-listbox` : undefined}
@@ -272,7 +273,7 @@ export function Combobox({
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={() => choose(opt)}
                         className={cn(
-                          'w-full text-left px-3 py-2 text-sm flex items-center gap-2',
+                          'w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors duration-100',
                           isActive ? 'bg-brand-50 text-brand-900' : 'text-slate-700 hover:bg-slate-50',
                           opt.disabled && 'opacity-50 cursor-not-allowed',
                         )}

@@ -16,7 +16,7 @@ export function DocumentTrackingLink({ id, trackingNumber }: DocumentTrackingLin
   return (
     <Link
       to={`/documents/${id}`}
-      className="font-mono text-[12px] font-semibold text-brand-700 hover:underline"
+      className="ui-break-words font-mono text-[12px] font-semibold text-brand-700 hover:underline"
     >
       {trackingNumber}
     </Link>

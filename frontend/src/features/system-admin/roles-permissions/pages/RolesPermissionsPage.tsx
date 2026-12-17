@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/hooks/useToast';
 import { useAuth } from '@/features/authentication/hooks/useAuth';
@@ -220,7 +221,7 @@ export function RolesPermissionsPage() {
               </div>
             </>
           ) : selectedLoading ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">Loading role…</div>
+            <LoadingState label="Loading role…" className="text-muted-foreground" />
           ) : (
             <div className="py-12">
               <EmptyState icon={<ShieldCheck className="h-7 w-7" />} title="Select a role" description="Pick a role from the list to view its permissions and members." />
@@ -236,7 +237,7 @@ export function RolesPermissionsPage() {
           </div>
           <div className="px-4 py-5 sm:px-6">
             {usersLoading && roleUsers.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-4 text-center">Loading users…</p>
+              <LoadingState compact label="Loading users…" className="py-4 text-muted-foreground" />
             ) : (
               <UsersWithRole users={roleUsers} roleName={selectedRole.name} />
             )}

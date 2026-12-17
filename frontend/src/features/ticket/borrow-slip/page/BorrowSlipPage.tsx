@@ -1,10 +1,11 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { trackPath } from '@/app/ticketRoutes'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { SuccessModal } from '@/components/ui/SuccessModal'
+import { CopyRefButton } from '@/components/ui/CopyRefButton'
 import { EmailVerifyGate } from '@/features/ticket/shared/components/EmailVerifyGate'
 import { BorrowRequestLetter } from '@/features/ticket/borrow-slip/components/BorrowRequestLetter'
 import { BorrowSlipPreview } from '@/features/ticket/borrow-slip/components/BorrowSlipPreview'
@@ -31,10 +32,14 @@ function BorrowSlipForm() {
     submitting,
     loadingRequest,
     loadNotice,
+    loadError,
     submitted,
+    successOpen,
     lastInfo,
     error,
+    apiError,
     fieldErrors,
+    isFieldValid,
     handleSubmit,
     confirmSubmit,
     resetSubmitted,
@@ -43,6 +48,7 @@ function BorrowSlipForm() {
   } = useBorrowSlipForm()
   const [previewing, setPreviewing] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [clearOpen, setClearOpen] = useState(false)
   const [sealMissing, setSealMissing] = useState(false)
   const otherOn = slip.equipmentTypes.includes('other')
 
@@ -61,9 +67,8 @@ function BorrowSlipForm() {
   }
 
   const onConfirmSubmit = async () => {
-    const errors = await confirmSubmit()
-    if (!errors) return
-    setConfirmOpen(false)
+    const ok = await confirmSubmit()
+    if (ok) setConfirmOpen(false)
   }
 
   return (
@@ -74,6 +79,7 @@ function BorrowSlipForm() {
         <form
           className="srf-form"
           noValidate
+          aria-busy={submitting}
           onSubmit={(e) => {
             e.preventDefault()
             void onFormSubmit()
@@ -146,12 +152,18 @@ function BorrowSlipForm() {
               <input
                 id={fieldId('refNo')}
                 type="text"
-                className={`srf-input${fieldErrors.refNo ? ' is-error' : ''}`}
+                className={`srf-input${fieldErrors.refNo || loadError ? ' is-error' : isFieldValid('refNo', slip) ? ' is-valid' : ''}`}
                 placeholder="BR-2026-0001-XXXXX"
                 value={slip.refNo}
                 aria-required="true"
-                aria-invalid={Boolean(fieldErrors.refNo)}
-                aria-describedby={fieldErrors.refNo ? fieldId('refNo-err') : undefined}
+                aria-invalid={Boolean(fieldErrors.refNo || loadError)}
+                aria-describedby={
+                  fieldErrors.refNo
+                    ? fieldId('refNo-err')
+                    : loadError
+                      ? fieldId('refNo-load-err')
+                      : undefined
+                }
                 onChange={(e) => set('refNo', e.target.value.toUpperCase())}
                 onBlur={() => onBlur('refNo')}
               />
@@ -160,17 +172,22 @@ function BorrowSlipForm() {
                   {fieldErrors.refNo}
                 </p>
               )}
+              {loadError && (
+                <p id={fieldId('refNo-load-err')} className="srf-error-msg ui-fade-in" role="alert">
+                  {loadError}
+                </p>
+              )}
               <button
                 type="button"
                 className="srf-btn srf-btn-secondary bf-ref-btn"
-                disabled={!slip.refNo.trim() || loadingRequest}
+                disabled={!slip.refNo.trim() || loadingRequest || submitting}
                 onClick={loadRequest}
               >
                 {loadingRequest ? 'Loading…' : 'Load My Request'}
               </button>
             </div>
             {loadNotice && (
-              <p className="bf-load-ok" role="status">
+              <p className="bf-load-ok ui-fade-in" role="status">
                 {loadNotice}
               </p>
             )}
@@ -193,7 +210,7 @@ function BorrowSlipForm() {
                 <div className="srf-select-wrap">
                   <select
                     id={fieldId('office')}
-                    className={`srf-select${!slip.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : ''}`}
+                    className={`srf-select${!slip.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : isFieldValid('office', slip) ? ' is-valid' : ''}`}
                     value={slip.office}
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.office)}
@@ -223,7 +240,7 @@ function BorrowSlipForm() {
                 <input
                   id={fieldId('name')}
                   type="text"
-                  className={`srf-input${fieldErrors.name ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.name ? ' is-error' : isFieldValid('name', slip) ? ' is-valid' : ''}`}
                   placeholder="Full name of borrower"
                   value={slip.name}
                   aria-required="true"
@@ -272,7 +289,7 @@ function BorrowSlipForm() {
               </legend>
               <div
                 id={fieldId('equipmentTypes')}
-                className={`bf-check-grid${fieldErrors.equipmentTypes ? ' is-error' : ''}`}
+                className={`bf-check-grid${fieldErrors.equipmentTypes ? ' is-error' : isFieldValid('equipmentTypes', slip) ? ' is-valid' : ''}`}
                 role="group"
                 aria-label="Equipment type"
                 aria-invalid={Boolean(fieldErrors.equipmentTypes)}
@@ -443,7 +460,7 @@ function BorrowSlipForm() {
                 <input
                   id={fieldId('activity')}
                   type="text"
-                  className={`srf-input${fieldErrors.activity ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.activity ? ' is-error' : isFieldValid('activity', slip) ? ' is-valid' : ''}`}
                   placeholder="Name of official activity or event"
                   value={slip.activity}
                   aria-required="true"
@@ -580,6 +597,7 @@ function BorrowSlipForm() {
 
               {submitted && lastInfo && (
                 <div className="srf-post-submit">
+                  <CopyRefButton value={lastInfo.ref} label />
                   <Link className="srf-btn srf-btn-secondary" to={trackPath(lastInfo.ref)}>
                     Track this request
                   </Link>
@@ -605,7 +623,8 @@ function BorrowSlipForm() {
                 <button
                   type="button"
                   className="srf-btn srf-btn-secondary"
-                  onClick={clearSlip}
+                  onClick={() => setClearOpen(true)}
+                  disabled={submitting}
                 >
                   Clear Form
                 </button>
@@ -613,6 +632,7 @@ function BorrowSlipForm() {
                   type="button"
                   className="srf-btn srf-btn-secondary"
                   onClick={() => setPreviewing(true)}
+                  disabled={submitting}
                 >
                   Print Preview
                 </button>
@@ -647,13 +667,28 @@ function BorrowSlipForm() {
         confirmLabel="Submit slip"
         cancelLabel="Keep editing"
         busy={submitting}
+        error={apiError}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => void onConfirmSubmit()}
       />
 
+      <ConfirmModal
+        open={clearOpen}
+        title="Clear this borrow slip?"
+        description="All entries on this slip will be removed from this browser. This cannot be undone."
+        danger
+        confirmLabel="Clear slip"
+        cancelLabel="Keep entries"
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          clearSlip()
+          setClearOpen(false)
+        }}
+      />
+
       {/* Large animated confirmation shown after the backend confirms success */}
       <SuccessModal
-        open={submitted}
+        open={successOpen}
         refNo={lastInfo?.ref ?? ''}
         kind="borrow-slip"
         onClose={resetSubmitted}
@@ -663,30 +698,40 @@ function BorrowSlipForm() {
 
 /** Borrow Slip process: 1) request letter, 2) the borrow slip once the admin accepted it. */
 export function BorrowSlipPage() {
-  const [step, setStep] = useState<'letter' | 'slip'>(() => (getJson<string>(PENDING_REF_KEY) ? 'slip' : 'letter'))
+  const [startedWithPendingRef] = useState(() => Boolean(getJson<string>(PENDING_REF_KEY)))
+  const [step, setStep] = useState<'letter' | 'slip'>(() => (startedWithPendingRef ? 'slip' : 'letter'))
+  const [letterCompleted, setLetterCompleted] = useState(startedWithPendingRef)
+
+  const letterState = step === 'letter' ? 'current' : letterCompleted ? 'complete' : 'upcoming'
+  const slipState = step === 'slip' ? 'current' : 'upcoming'
+  const stateLabel = (state: 'current' | 'complete' | 'upcoming') =>
+    state === 'current' ? 'Current step' : state === 'complete' ? 'Completed' : 'Upcoming'
 
   return (
     <>
       <nav className="bf-steps-wrap no-print" aria-label="Borrow slip process">
-        <div className="bf-steps" role="tablist" aria-label="Borrow slip steps">
+        <div className="bf-steps">
           <button
             type="button"
-            role="tab"
-            aria-selected={step === 'letter'}
-            className={`bf-step-btn${step === 'letter' ? ' active' : ''}`}
+            data-state={letterState}
+            aria-current={step === 'letter' ? 'step' : undefined}
+            className={`bf-step-btn${step === 'letter' ? ' active' : ''}${letterState === 'complete' ? ' is-complete' : ''}`}
             onClick={() => setStep('letter')}
           >
-            <span className="bf-step-num" aria-hidden="true">1</span>
+            <span className="bf-step-num" aria-hidden="true">
+              {letterState === 'complete' ? <Check className="h-4 w-4" /> : '1'}
+            </span>
             <span className="bf-step-copy">
               <span className="bf-step-title">Request Letter</span>
               <span className="bf-step-desc">Submit formal request for equipment availability</span>
+              <span className="bf-step-state">{stateLabel(letterState)}</span>
             </span>
           </button>
 
           <button
             type="button"
-            role="tab"
-            aria-selected={step === 'slip'}
+            data-state={slipState}
+            aria-current={step === 'slip' ? 'step' : undefined}
             className={`bf-step-btn${step === 'slip' ? ' active' : ''}`}
             onClick={() => setStep('slip')}
           >
@@ -694,17 +739,27 @@ export function BorrowSlipPage() {
             <span className="bf-step-copy">
               <span className="bf-step-title">Borrow Slip</span>
               <span className="bf-step-desc">Complete once your request letter is accepted</span>
+              <span className="bf-step-state">{stateLabel(slipState)}</span>
             </span>
           </button>
         </div>
       </nav>
-      {step === 'letter' ? (
-        <EmailVerifyGate title="Borrow Request Letter.">
-          <BorrowRequestLetter onFillSlip={() => setStep('slip')} />
-        </EmailVerifyGate>
-      ) : (
-        <BorrowSlipForm />
-      )}
+      <div key={step} className="bf-step-panel ui-fade-in">
+        {step === 'letter' ? (
+          <EmailVerifyGate title="Borrow Request Letter.">
+            <BorrowRequestLetter
+              onFillSlip={() => {
+                setLetterCompleted(true)
+                setStep('slip')
+              }}
+              onSubmitted={() => setLetterCompleted(true)}
+              onResetSubmitted={() => setLetterCompleted(false)}
+            />
+          </EmailVerifyGate>
+        ) : (
+          <BorrowSlipForm />
+        )}
+      </div>
     </>
   )
 }

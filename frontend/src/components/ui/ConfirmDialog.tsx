@@ -98,6 +98,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
               value={text}
               onChange={e => setText(e.target.value)}
               placeholder={state.requireText}
+              aria-label={`Type ${state.requireText} to confirm`}
               className="w-full h-10 px-3 rounded-md border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
             />
           </div>

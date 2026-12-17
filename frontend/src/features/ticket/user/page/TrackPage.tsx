@@ -11,51 +11,33 @@ import { StatusBadge } from '@/features/ticket/shared/components/StatusBadge'
 import { Timeline } from '@/features/ticket/shared/components/Timeline'
 import { PENDING_REF_KEY } from '@/features/ticket/shared/constants/defaults'
 import { useAction } from '@/features/ticket/shared/hooks/useAction'
-import { formatDate } from '@/features/ticket/shared/lib/format'
+import { formatDate, formatMinutes } from '@/features/ticket/shared/lib/format'
 import { announcementFor, canSpeak, speak, stopSpeaking } from '@/features/ticket/shared/lib/speech'
 import { setJson } from '@/features/ticket/shared/lib/storage'
 import { BR_STATUS_LABELS, SR_STATUS_LABELS } from '@/features/ticket/shared/types/Tickets'
 import type { TrackResult } from '@/features/ticket/shared/types/Tickets'
-
-const SR_ORDER = ['pending', 'accepted', 'assigned', 'in_progress', 'completed', 'received']
-const SR_STEPS: [string, string][] = [
-  ['Request submitted', 'submitted'],
-  ['Accepted by the General Administrator', 'accepted'],
-  ['Assigned to a technician', 'assigned'],
-  ['In progress', 'inProgress'],
-  ['Completed', 'completed'],
-  ['Client received', 'received'],
-]
-
-const BR_ORDER = ['pending', 'accepted', 'slip_submitted', 'released', 'returned', 'client_signed', 'completed']
-const BR_STEPS: [string, string][] = [
-  ['Request letter submitted', 'submitted'],
-  ['Accepted by the admin', 'accepted'],
-  ['Borrow slip filled out', ''],
-  ['Item released', 'released'],
-  ['Item returned', 'returned'],
-  ['Client signed the receiving section', 'clientSigned'],
-  ['Admin signed as receiver', 'completed'],
-]
-
-
-/** "2 h 15 min" style text for a number of minutes. */
-function formatMinutes(m: number | null | undefined): string {
-  if (m == null) return '—'
-  if (m < 1) return 'less than 1 min'
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60
-  return [d ? d + ' d' : '', h ? h + ' h' : '', r ? r + ' min' : ''].filter(Boolean).join(' ')
-}
+import {
+  BR_STAGES,
+  BR_STATUS_ORDER,
+  SR_STAGES,
+  SR_STATUS_ORDER,
+  stageState,
+} from '@/features/ticketing/workflow'
 
 const HINTS: Record<string, string> = {
   'service-request:pending': 'Waiting for the General Administrator to review your request.',
   'service-request:accepted': 'Accepted. A Section Supervisor will assign a technician.',
   'service-request:assigned': 'A technician has been assigned and will start soon.',
   'service-request:in_progress': 'A technician is working on your request.',
+  'service-request:completed': 'Your request is completed. Confirm receipt below.',
+  'service-request:received': 'Thank you. This request has been received.',
   'borrow-slip:pending': 'Waiting for the admin to review your request letter.',
+  'borrow-slip:accepted': 'Your request letter was accepted. Fill out the Borrow Slip to continue.',
   'borrow-slip:slip_submitted': 'Your borrow slip was received. The admin will release the item.',
   'borrow-slip:released': 'The item was released to you. Return it to ITSD when you are done.',
+  'borrow-slip:returned': 'The item was returned. Sign the receiving section below.',
   'borrow-slip:client_signed': 'Waiting for the admin to sign the Borrow Slip as the receiver.',
+  'borrow-slip:completed': 'The Borrow Slip is completed. Thank you.',
 }
 
 export function TrackPage() {
@@ -106,7 +88,10 @@ export function TrackPage() {
 
   const act = async (fn: () => Promise<TrackResult>) => {
     const r = await confirm.run(fn)
-    if (r) setResult(r)
+    if (r) {
+      setResult(r)
+      setMineKey((k) => k + 1)
+    }
   }
 
   const fillSlip = (refNo: string) => {
@@ -116,13 +101,16 @@ export function TrackPage() {
 
   const isBorrow = result?.kind === 'borrow-slip'
   const announcement = result ? announcementFor(result) : null
-  const order = isBorrow ? BR_ORDER : SR_ORDER
-  const index = result ? order.indexOf(result.status) : -1
-  const steps = (isBorrow ? BR_STEPS : SR_STEPS).map(([label, key], i) => ({
-    label,
-    time: key && result ? result.times[key] : null,
-    done: index >= i,
-  }))
+  const order: readonly string[] = isBorrow ? BR_STATUS_ORDER : SR_STATUS_ORDER
+  const stageDefs = isBorrow ? BR_STAGES : SR_STAGES
+  const steps = result && result.status !== 'rejected'
+    ? stageDefs.map((stage, i) => ({
+        label: stage.label,
+        time: stage.publicTimeKey ? result.times[stage.publicTimeKey] ?? null : null,
+        state: stageState(order, result.status, i),
+        done: i < order.indexOf(result.status),
+      }))
+    : []
 
   return (
     <main className="admin-wrap narrow">
@@ -148,12 +136,15 @@ export function TrackPage() {
             <div className="field"><span>Name</span><p>{result.name}</p></div>
             <div className="field"><span>{isBorrow ? 'Equipment requested' : 'Request details'}</span><p>{result.summary}</p></div>
             {isBorrow && result.activity && <div className="field"><span>Activity</span><p>{result.activity}{result.activityDate ? ` (${formatDate(result.activityDate)})` : ''}</p></div>}
+            {isBorrow && result.purpose && <div className="field"><span>Purpose</span><p>{result.purpose}</p></div>}
           </div>
 
           {result.status === 'rejected' ? (
-            <p className="banner bad">Rejected{result.rejectReason ? `: ${result.rejectReason}` : '.'}</p>
+            <p className="banner bad" role="status">Rejected{result.rejectReason ? `: ${result.rejectReason}` : '.'}</p>
           ) : (
-            <Timeline steps={steps} />
+            <div key={result.status} className="ui-fade-in">
+              <Timeline steps={steps} />
+            </div>
           )}
 
           {HINTS[`${result.kind}:${result.status}`] && <p className="hint">{HINTS[`${result.kind}:${result.status}`]}</p>}
@@ -181,14 +172,20 @@ export function TrackPage() {
                 {isBorrow ? 'The item was marked as returned. Type your name to sign the receiving section.' : 'Your request is done. Type your name to confirm that you received it.'}
               </p>
               <div className="inline-form">
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
+                <input
+                  type="text"
+                  value={name}
+                  disabled={confirm.busy}
+                  onChange={(e) => setName(e.target.value)}
+                  aria-label="Your name"
+                />
                 <button
                   type="button"
                   className="btn"
                   disabled={confirm.busy || !name.trim()}
                   onClick={() => act(() => (isBorrow ? trackApi.signReceiving(result.refNo, name) : trackApi.confirmReceived(result.refNo, name)))}
                 >
-                  {isBorrow ? 'Sign receiving section' : 'Client received'}
+                  {confirm.busy ? 'Saving…' : isBorrow ? 'Sign receiving section' : 'Client received'}
                 </button>
               </div>
               {confirm.error && <p className="submit-err" role="alert">{confirm.error}</p>}

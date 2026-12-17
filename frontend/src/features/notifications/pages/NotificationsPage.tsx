@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   Bell,
   CheckCircle2,
-  Clock,
   FileText,
   Mail,
   Trash2,
@@ -12,6 +11,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Tabs } from '@/components/ui/Tabs';
 import { Button } from '@/components/ui/Button';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import {
@@ -34,6 +34,10 @@ export function NotificationsPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const [tab, setTab] = useState<NotificationTab>('all');
+  const [markingAll, setMarkingAll] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
 
   const {
     items,
@@ -50,13 +54,13 @@ export function NotificationsPage() {
   // Server-side filter for the active tab — re-fetch only when tab or
   // pageSize change, not on every render.
   useEffect(() => {
-    fetchList({ ...tabToServerFilter(tab), pageSize: PAGE_SIZE });
+    void fetchList({ ...tabToServerFilter(tab), pageSize: PAGE_SIZE });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
-  // Surface fetch errors once.
+  // Surface fetch/action errors once; the list also shows an inline retry state.
   useEffect(() => {
-    if (errorMessage) toast.error('Failed to load notifications', errorMessage);
+    if (errorMessage) toast.error('Notifications', errorMessage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [errorMessage]);
 
@@ -69,36 +73,65 @@ export function NotificationsPage() {
     [items],
   );
 
+  const retry = () => {
+    void fetchList({ ...tabToServerFilter(tab), pageSize: PAGE_SIZE });
+  };
+
   const handleToggleRead = async (id: string) => {
     const target = items.find(n => n.id === id);
-    if (!target || target.read) return;
-    await markRead([id]);
+    if (!target || target.read || processingId) return;
+    setProcessingId(id);
+    try {
+      const count = await markRead([id]);
+      if (count !== null) setAnnouncement('Notification marked as read.');
+    } finally {
+      setProcessingId(null);
+    }
   };
 
   const handleMarkAllRead = async () => {
-    if (counts.unread === 0) return;
-    const count = await markAllRead();
-    if (count !== null) {
-      toast.success('All marked as read', `${count} notification${count === 1 ? '' : 's'} updated.`);
-    } else {
-      toast.error('Could not mark all as read', 'Please retry.');
+    if (counts.unread === 0 || markingAll) return;
+    setMarkingAll(true);
+    try {
+      const count = await markAllRead();
+      if (count !== null) {
+        setAnnouncement(
+          count === 1 ? '1 notification marked as read.' : `${count} notifications marked as read.`,
+        );
+        toast.success('All marked as read', `${count} notification${count === 1 ? '' : 's'} updated.`);
+      } else {
+        toast.error('Could not mark all as read', 'Please retry.');
+      }
+    } finally {
+      setMarkingAll(false);
     }
   };
 
   const handleDelete = async (id: string) => {
+    if (processingId) return;
     const ok = await confirm({
       title: 'Delete notification',
-      description: 'This notification will be permanently removed.',
+      description: 'This notification will be permanently removed. This cannot be undone.',
       confirmText: 'Delete',
       variant: 'danger',
     });
     if (!ok) return;
-    const success = await remove(id);
-    if (success) toast.success('Notification deleted');
-    else if (success === false) toast.error('Could not delete', 'Please retry.');
+    setProcessingId(id);
+    try {
+      const success = await remove(id);
+      if (success) {
+        setAnnouncement('Notification deleted.');
+        toast.success('Notification deleted');
+      } else if (success === false) {
+        toast.error('Could not delete', 'Please retry.');
+      }
+    } finally {
+      setProcessingId(null);
+    }
   };
 
   const handleClearAll = async () => {
+    if (clearing) return;
     const ok = await confirm({
       title: 'Clear all notifications',
       description: 'This will permanently remove all your notifications. This action cannot be undone.',
@@ -106,11 +139,17 @@ export function NotificationsPage() {
       variant: 'danger',
     });
     if (!ok) return;
-    const removed = await clearAll();
-    if (removed !== null) {
-      toast.success('Notifications cleared', `${removed} removed from your inbox.`);
-    } else {
-      toast.error('Could not clear notifications', 'Please retry.');
+    setClearing(true);
+    try {
+      const removed = await clearAll();
+      if (removed !== null) {
+        setAnnouncement(`${removed} notification${removed === 1 ? '' : 's'} removed.`);
+        toast.success('Notifications cleared', `${removed} removed from your inbox.`);
+      } else {
+        toast.error('Could not clear notifications', 'Please retry.');
+      }
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -126,6 +165,9 @@ export function NotificationsPage() {
     { id: 'reminder', label: 'Reminders', count: counts.reminder },
   ];
 
+  const actionBusy = markingAll || clearing || processingId !== null;
+  const showInlineError = Boolean(errorMessage) && !loading && sorted.length > 0;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -137,8 +179,9 @@ export function NotificationsPage() {
               <Button
                 variant="outline"
                 leftIcon={<CheckCircle2 className="w-4 h-4" />}
-                onClick={handleMarkAllRead}
-                disabled={loading}
+                onClick={() => void handleMarkAllRead()}
+                loading={markingAll}
+                disabled={loading || actionBusy}
               >
                 Mark All Read
               </Button>
@@ -147,8 +190,9 @@ export function NotificationsPage() {
               <Button
                 variant="outline"
                 leftIcon={<Trash2 className="w-4 h-4" />}
-                onClick={handleClearAll}
-                disabled={loading}
+                onClick={() => void handleClearAll()}
+                loading={clearing}
+                disabled={loading || actionBusy}
               >
                 Clear All
               </Button>
@@ -156,6 +200,10 @@ export function NotificationsPage() {
           </>
         }
       />
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <NotificationStatCard label="Total" value={counts.all} icon={<Bell className="w-5 h-5" />} />
@@ -184,9 +232,39 @@ export function NotificationsPage() {
           <Tabs value={tab} onChange={handleTabChange} items={tabItems} />
         </div>
 
+        {showInlineError && (
+          <div
+            className="ui-fade-in flex flex-wrap items-center justify-between gap-3 border-b border-rose-100 bg-rose-50/70 px-5 py-3"
+            role="alert"
+          >
+            <p className="text-sm text-rose-700">{errorMessage}</p>
+            <Button variant="outline" size="sm" onClick={retry}>
+              Retry
+            </Button>
+          </div>
+        )}
+
+        {loading && items.length > 0 && (
+          <div
+            className="ui-fade-in flex items-center border-b border-slate-100 px-5 py-2 text-xs text-slate-500"
+            role="status"
+            aria-live="polite"
+          >
+            Refreshing notifications…
+          </div>
+        )}
+
         <div className="divide-y divide-slate-100">
           {loading && items.length === 0 ? (
-            <p className="text-sm text-slate-500 py-10 text-center">Loading notifications…</p>
+            <LoadingState label="Loading notifications…" className="py-10" />
+          ) : errorMessage && sorted.length === 0 && !loading ? (
+            <div className="px-5 py-12 text-center" role="alert">
+              <p className="text-sm font-semibold text-slate-900">Could not load notifications</p>
+              <p className="mt-1 text-xs text-slate-500">{errorMessage}</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={retry}>
+                Try again
+              </Button>
+            </div>
           ) : sorted.length === 0 ? (
             <NotificationEmpty
               icon={<Bell className="w-7 h-7" />}
@@ -202,8 +280,9 @@ export function NotificationsPage() {
               <NotificationRow
                 key={n.id}
                 notification={n}
-                onToggleRead={handleToggleRead}
-                onDelete={handleDelete}
+                onToggleRead={id => void handleToggleRead(id)}
+                onDelete={id => void handleDelete(id)}
+                busy={processingId === n.id}
               />
             ))
           )}

@@ -1,5 +1,8 @@
 import { useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
+import { trackPath } from '@/app/ticketRoutes'
+import { CopyRefButton } from '@/components/ui/CopyRefButton'
 import { BusyOverlay } from '@/features/ticket/shared/components/LogoLoader'
 import { PrintPreview } from '@/features/ticket/service-req/components/PrintPreview'
 import { PrintSheet } from '@/features/ticket/service-req/components/PrintSheet'
@@ -24,11 +27,12 @@ export function ServiceRequestFormPage() {
 function ServiceRequestForm() {
   const {
     form, set, onBlur, offices, categories, sealMissing, onSealError,
-    submitting, submitted, ticketNo, error, fieldErrors,
+    submitting, submitted, successOpen, ticketNo, error, apiError, fieldErrors, isFieldValid,
     handleSubmit, confirmSubmit, resetSubmitted, clearForm,
   } = useServiceRequestForm()
   const [previewing, setPreviewing] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [clearOpen, setClearOpen] = useState(false)
 
   const idPrefix = useId()
   const fieldId = (name: string) => `${idPrefix}-${name}`
@@ -47,9 +51,8 @@ function ServiceRequestForm() {
   }
 
   const onConfirmSubmit = async () => {
-    const errors = await confirmSubmit()
-    if (!errors) return
-    setConfirmOpen(false)
+    const ok = await confirmSubmit()
+    if (ok) setConfirmOpen(false)
   }
 
   return (
@@ -60,6 +63,7 @@ function ServiceRequestForm() {
         <form
           className="srf-form"
           noValidate
+          aria-busy={submitting}
           onSubmit={(e) => {
             e.preventDefault()
             void onFormSubmit()
@@ -129,7 +133,7 @@ function ServiceRequestForm() {
                 <div className="srf-select-wrap">
                   <select
                     id={fieldId('office')}
-                    className={`srf-select${!form.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : ''}`}
+                    className={`srf-select${!form.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : isFieldValid('office', form) ? ' is-valid' : ''}`}
                     value={form.office}
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.office)}
@@ -158,7 +162,7 @@ function ServiceRequestForm() {
                 <input
                   id={fieldId('contactNumber')}
                   type="tel"
-                  className={`srf-input${fieldErrors.contactNumber ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.contactNumber ? ' is-error' : isFieldValid('contactNumber', form) ? ' is-valid' : ''}`}
                   placeholder="e.g. 0912 345 6789"
                   value={form.contactNumber}
                   aria-invalid={Boolean(fieldErrors.contactNumber)}
@@ -181,7 +185,7 @@ function ServiceRequestForm() {
                 <input
                   id={fieldId('name')}
                   type="text"
-                  className={`srf-input${fieldErrors.name ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.name ? ' is-error' : isFieldValid('name', form) ? ' is-valid' : ''}`}
                   placeholder="Full name of requester"
                   value={form.name}
                   aria-required="true"
@@ -286,7 +290,7 @@ function ServiceRequestForm() {
                   </label>
                   <textarea
                     id={fieldId('requestDetails')}
-                    className={`srf-textarea srf-textarea-tall${fieldErrors.requestDetails ? ' is-error' : ''}`}
+                    className={`srf-textarea srf-textarea-tall${fieldErrors.requestDetails ? ' is-error' : isFieldValid('requestDetails', form) ? ' is-valid' : ''}`}
                     placeholder="Describe the issue, requested service, or support needed…"
                     value={form.requestDetails}
                     aria-required="true"
@@ -406,6 +410,15 @@ function ServiceRequestForm() {
                   Request submitted. Your ticket number is <strong>{ticketNo}</strong>. Save it to track your request. A copy was sent to your email. Salamat!
                 </div>
               )}
+
+              {submitted && ticketNo && (
+                <div className="srf-post-submit">
+                  <CopyRefButton value={ticketNo} label />
+                  <Link className="srf-btn srf-btn-secondary" to={trackPath(ticketNo)}>
+                    Track this request
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -417,7 +430,8 @@ function ServiceRequestForm() {
                 <button
                   type="button"
                   className="srf-btn srf-btn-secondary"
-                  onClick={clearForm}
+                  onClick={() => setClearOpen(true)}
+                  disabled={submitting}
                 >
                   Clear Form
                 </button>
@@ -425,6 +439,7 @@ function ServiceRequestForm() {
                   type="button"
                   className="srf-btn srf-btn-secondary"
                   onClick={() => setPreviewing(true)}
+                  disabled={submitting}
                 >
                   Print Preview
                 </button>
@@ -459,13 +474,28 @@ function ServiceRequestForm() {
         confirmLabel="Submit request"
         cancelLabel="Keep editing"
         busy={submitting}
+        error={apiError}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => void onConfirmSubmit()}
       />
 
+      <ConfirmModal
+        open={clearOpen}
+        title="Clear this service request form?"
+        description="All entries on this form will be removed from this browser. This cannot be undone."
+        danger
+        confirmLabel="Clear form"
+        cancelLabel="Keep entries"
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          clearForm()
+          setClearOpen(false)
+        }}
+      />
+
       {/* Large animated success confirmation shown only after the API confirms */}
       <SuccessModal
-        open={submitted}
+        open={successOpen}
         refNo={ticketNo}
         kind="service-request"
         onClose={resetSubmitted}

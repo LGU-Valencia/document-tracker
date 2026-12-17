@@ -18,6 +18,9 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { StatusBadge, PriorityBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CountUp } from '@/components/ui/CountUp';
 import { useAuth, useCurrentUser } from '@/features/authentication/hooks/useAuth';
 import { useDocuments } from '@/features/documents/hooks/useDocuments';
 import { useRecentNotifications } from '@/features/notifications/hooks/useRecentNotifications';
@@ -50,7 +53,8 @@ export function DashboardPage() {
   const { hasPermission } = useAuth();
   const toast = useToast();
   const { openRegistration } = useDocumentRegistrationModal();
-  const { items: documents, error } = useDocuments({ fetchAll: true });
+  const { items: documents, loading: documentsLoading, error } = useDocuments({ fetchAll: true });
+  const initialLoading = documentsLoading && documents.length === 0;
   const officeById = useOfficeLookup();
   const {
     items: recentNotifications,
@@ -149,16 +153,19 @@ export function DashboardPage() {
         <StatCard
           label="Total Documents"
           value={stats.total}
+          loading={initialLoading}
           icon={<FileText className="w-4 h-4" />}
         />
         <StatCard
           label="In Progress"
           value={stats.inProgress}
+          loading={initialLoading}
           icon={<Clock className="w-4 h-4" />}
         />
         <StatCard
           label="Awaiting My Action"
           value={pendingTotal}
+          loading={initialLoading}
           icon={<ListChecks className="w-4 h-4" />}
           footer={
             pendingTotal > 0 ? (
@@ -180,17 +187,21 @@ export function DashboardPage() {
         <StatCard
           label="Completed"
           value={stats.completed}
+          loading={initialLoading}
           icon={<CheckCircle2 className="w-4 h-4" />}
           footer={
             <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
               <TrendingUp className="w-3 h-3" />
-              <span>{completionRate}% completion rate</span>
+              <span>
+                <CountUp value={completionRate} suffix="%" /> completion rate
+              </span>
             </div>
           }
         />
         <StatCard
           label="Overdue"
           value={stats.overdue}
+          loading={initialLoading}
           icon={<AlertTriangle className="w-4 h-4" />}
         />
       </div>
@@ -213,13 +224,21 @@ export function DashboardPage() {
               <Link
                 to={`/documents?status=${status}`}
                 key={status}
-                className="group p-3.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-brand-50/30 transition-colors"
+                className="group p-3.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-brand-50/30 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between mb-2">
                   <StatusBadge status={status} className="!text-[10px] !px-1.5 !py-0" />
                   <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-600 transition-colors" />
                 </div>
-                <p className="text-2xl font-semibold text-slate-900 tabular-nums">{count}</p>
+                {initialLoading ? (
+                  <div className="h-8 flex items-center">
+                    <Skeleton className="h-5 w-10" aria-hidden="true" />
+                  </div>
+                ) : (
+                  <p className="text-2xl font-semibold text-slate-900 tabular-nums">
+                    <CountUp value={count} />
+                  </p>
+                )}
                 <p className="text-xs text-slate-500 mt-0.5">{DOCUMENT_STATUS_LABELS[status]}</p>
               </Link>
             ))}
@@ -246,17 +265,14 @@ export function DashboardPage() {
           </div>
           <div className="px-5 pb-5 space-y-1 max-h-[280px] overflow-y-auto scrollbar-thin">
             {notificationsLoading ? (
-              <div className="py-8 text-center">
-                <Bell className="w-6 h-6 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm text-slate-500">Loading notifications…</p>
-              </div>
+              <LoadingState compact label="Loading notifications…" className="py-8" />
             ) : recentNotifications.length === 0 ? (
-              <div className="py-8 text-center">
+              <div className="ui-fade-in py-8 text-center">
                 <Bell className="w-6 h-6 text-slate-300 mx-auto mb-2" />
                 <p className="text-sm text-slate-500">No notifications yet</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 -mx-5 px-5">
+              <div className="ui-fade-in divide-y divide-slate-100 -mx-5 px-5">
                 {recentNotifications.map(n => (
                   <button
                     key={n.id}
@@ -265,7 +281,7 @@ export function DashboardPage() {
                       setSelectedNotification(n);
                       markReadNotification(n.id);
                     }}
-                    className="w-full text-left flex items-start gap-3 py-3 group hover:bg-slate-50 rounded-md -mx-2 px-2 transition-colors"
+                    className="w-full text-left flex items-start gap-3 py-3 group hover:bg-slate-50 active:bg-slate-100/70 rounded-md -mx-2 px-2 transition-colors duration-150"
                   >
                     <span className="w-2 h-2 mt-1.5 rounded-full shrink-0 bg-brand-500" />
                     <span className="flex-1 min-w-0">
@@ -301,20 +317,26 @@ export function DashboardPage() {
                 <li key={step} className="flex items-stretch flex-1">
                   <Link
                     to={`/documents?status=${step}`}
-                    className="group flex-1 min-w-0 px-3 py-2.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-slate-50/60 transition-colors"
+                    className="group flex-1 min-w-0 px-3 py-2.5 rounded-md border border-slate-200 hover:border-brand-300 hover:bg-slate-50/60 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                         Step {idx + 1}
                       </span>
-                      <span
-                        className={cn(
-                          'text-sm font-semibold tabular-nums',
-                          count > 0 ? 'text-slate-900' : 'text-slate-300'
-                        )}
-                      >
-                        {count}
-                      </span>
+                      {initialLoading ? (
+                        <div className="h-5 flex items-center">
+                          <Skeleton className="h-3.5 w-6" aria-hidden="true" />
+                        </div>
+                      ) : (
+                        <span
+                          className={cn(
+                            'text-sm font-semibold tabular-nums',
+                            count > 0 ? 'text-slate-900' : 'text-slate-300'
+                          )}
+                        >
+                          <CountUp value={count} />
+                        </span>
+                      )}
                     </div>
                     <StatusBadge status={step} className="!text-[10px] !px-1.5 !py-0" />
                     <p className="text-[11px] text-slate-500 mt-1.5 truncate">
@@ -338,21 +360,31 @@ export function DashboardPage() {
         <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-base font-semibold text-slate-900">Pending Actions</h3>
-            <span
-              className={cn(
-                'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold tabular-nums',
-                pendingTotal > 0
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-500'
-              )}
-            >
-              {pendingTotal}
-            </span>
-            <p className="text-xs text-slate-500 ml-2 truncate">
-              {pendingTotal === 0
-                ? 'You have no items waiting on your action.'
-                : 'Documents currently with you that still need an action.'}
-            </p>
+            {initialLoading ? (
+              <Skeleton className="h-5 w-7 rounded-full" aria-hidden="true" />
+            ) : (
+              <span
+                className={cn(
+                  'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold tabular-nums transition-colors duration-200',
+                  pendingTotal > 0
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-500'
+                )}
+              >
+                <CountUp value={pendingTotal} />
+              </span>
+            )}
+            {initialLoading ? (
+              <div className="ml-2 flex items-center">
+                <Skeleton className="h-3 w-48" aria-hidden="true" />
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 ml-2 truncate">
+                {pendingTotal === 0
+                  ? 'You have no items waiting on your action.'
+                  : 'Documents currently with you that still need an action.'}
+              </p>
+            )}
           </div>
           <Link to="/documents">
             <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
@@ -360,8 +392,10 @@ export function DashboardPage() {
             </Button>
           </Link>
         </div>
-        {pendingForUser.length === 0 ? (
-          <div className="px-5 pb-8 pt-2 text-center">
+        {initialLoading ? (
+          <LoadingState compact label="Loading pending actions…" className="py-8" />
+        ) : pendingForUser.length === 0 ? (
+          <div className="ui-fade-in px-5 pb-8 pt-2 text-center">
             <div className="inline-flex items-center gap-2 text-sm text-slate-500">
               <CheckCircle2 className="w-4 h-4 text-slate-400" />
               Nothing in your queue right now.
@@ -383,7 +417,7 @@ export function DashboardPage() {
                 <Link
                   key={doc.id}
                   to={`/documents/${doc.id}`}
-                  className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors group"
+                  className="ui-fade-in flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 active:bg-slate-100/70 transition-colors duration-150 group"
                 >
                   <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />
@@ -490,11 +524,13 @@ function StatCard({
   value,
   icon,
   footer,
+  loading = false,
 }: {
   label: string;
   value: number;
   icon: React.ReactNode;
   footer?: React.ReactNode;
+  loading?: boolean;
 }) {
   return (
     <div className="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-300 transition-colors">
@@ -503,9 +539,27 @@ function StatCard({
           {icon}
         </div>
       </div>
-      <p className="text-2xl font-semibold text-slate-900 tabular-nums leading-none">{value}</p>
+      {loading ? (
+        <div className="h-6 flex items-center">
+          <Skeleton className="h-5 w-14" aria-hidden="true" />
+        </div>
+      ) : (
+        <p className="text-2xl font-semibold text-slate-900 tabular-nums leading-none">
+          <CountUp value={value} />
+        </p>
+      )}
       <p className="text-xs text-slate-500 mt-1.5">{label}</p>
-      {footer && <div className="mt-2 pt-2 border-t border-slate-100">{footer}</div>}
+      {footer && (
+        <div className="mt-2 pt-2 border-t border-slate-100">
+          {loading ? (
+            <div className="flex items-center">
+              <Skeleton className="h-3.5 w-24" aria-hidden="true" />
+            </div>
+          ) : (
+            footer
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -52,6 +52,19 @@
   border-color: #bfdbfe;
 }
 
+.ticket-scope .bf-step-btn[data-state='complete'] {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.ticket-scope .bf-step-btn[data-state='upcoming'] {
+  opacity: 0.82;
+}
+
+.ticket-scope .bf-step-btn[data-state='upcoming']:hover {
+  opacity: 1;
+}
+
 .ticket-scope .bf-step-num {
   display: inline-flex;
   align-items: center;
@@ -95,6 +108,33 @@
   font-size: 12px;
   line-height: 1.35;
   color: #64748b;
+}
+
+.ticket-scope .bf-step-btn[data-state='complete'] .bf-step-title {
+  color: #047857;
+}
+
+.ticket-scope .bf-step-btn[data-state='complete'] .bf-step-num {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+
+.ticket-scope .bf-step-state {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.ticket-scope .bf-step-btn.active .bf-step-state {
+  color: #0060d0;
+}
+
+.ticket-scope .bf-step-btn[data-state='complete'] .bf-step-state {
+  color: #047857;
 }
 
 /* Reduce top padding of .srf-page slightly when paired with the step switcher */
