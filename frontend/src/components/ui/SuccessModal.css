@@ -8,6 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  overflow-y: auto;
   background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(2px);
 }
@@ -23,6 +24,11 @@
   text-align: center;
   animation: success-pop 0.25s ease-out;
   overflow: hidden;
+  max-height: calc(100dvh - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes success-pop {
@@ -170,6 +176,7 @@
   justify-content: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .success-modal-track {
@@ -200,5 +207,11 @@
   }
   .success-modal-card {
     animation: none;
+  }
+}
+
+@media print {
+  .success-modal-overlay {
+    display: none !important;
   }
 }

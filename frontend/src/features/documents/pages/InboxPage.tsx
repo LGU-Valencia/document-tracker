@@ -119,7 +119,7 @@ export function InboxPage() {
       </div>
 
       <Card padded={false}>
-        <div className="overflow-x-auto border-b border-slate-200 px-5 pt-4">
+        <div className="overflow-x-auto ui-scroll-x border-b border-slate-200 px-5 pt-4">
           <Tabs
             className="min-w-max"
             value={tab}

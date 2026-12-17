@@ -38,7 +38,7 @@ export function Pagination({
         <span className="font-semibold text-slate-900">{totalItems}</span> results
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-600">Rows per page</span>
           <Select
@@ -49,7 +49,7 @@ export function Pagination({
           />
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="ui-scroll-x flex items-center gap-1">
           <Button
             variant="outline"
             size="sm"
@@ -103,7 +103,8 @@ function PageBtn({ page, active, onClick }: { page: number; active: boolean; onC
       type="button"
       onClick={onClick}
       className={cn(
-        'h-8 min-w-[32px] px-2 text-xs rounded-md border transition-colors',
+        'min-h-10 min-w-10 px-2 text-xs rounded-md border transition-colors',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
         active
           ? 'bg-brand-600 text-white border-brand-600'
           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'

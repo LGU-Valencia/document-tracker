@@ -72,7 +72,15 @@ function loadLetter(): BorrowRequestLetterData {
 }
 
 /** Step 1 of the Borrow Slip process: the client submits a request letter and the admin accepts or rejects it. */
-export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) {
+export function BorrowRequestLetter({
+  onFillSlip,
+  onSubmitted,
+  onResetSubmitted,
+}: {
+  onFillSlip: () => void
+  onSubmitted?: () => void
+  onResetSubmitted?: () => void
+}) {
   const navigate = useNavigate()
   const [letter, setLetter] = useState<BorrowRequestLetterData>(loadLetter)
   const letterRef = useRef(letter)
@@ -80,12 +88,14 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
 
   const [offices, setOffices] = useState<string[]>(OFFICES)
   const [refNo, setRefNo] = useState('')
+  const [successOpen, setSuccessOpen] = useState(false)
   const [sent, setSent] = useState<{ name: string; office: string } | null>(null)
   const [submittedSnapshot, setSubmittedSnapshot] = useState<BorrowRequestLetterData | null>(null)
   const [validationError, setValidationError] = useState('')
   const [previewing, setPreviewing] = useState(false)
   const [sealMissing, setSealMissing] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [clearOpen, setClearOpen] = useState(false)
   const { busy, error, run } = useAction()
 
   const {
@@ -94,6 +104,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
     syncFieldOnChange,
     validateAll,
     resetValidation,
+    isFieldValid,
   } = useFormValidation(LETTER_SCHEMA)
 
   const idPrefix = useId()
@@ -148,13 +159,14 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
   const validate = async (): Promise<boolean> => {
     const current = letterRef.current
     const nextErrors = validateAll(current)
+    const errorCount = Object.keys(nextErrors).length
 
-    if (Object.keys(nextErrors).length > 0) {
-      if (nextErrors.office || nextErrors.name || nextErrors.equipmentRequested || nextErrors.activity) {
-        setValidationError('Please fill in Office, Requester Name, Equipment Requested, and Activity first.')
-      } else {
-        setValidationError('Please fix the highlighted fields before submitting.')
-      }
+    if (errorCount > 0) {
+      setValidationError(
+        errorCount === 1
+          ? 'Please fix the highlighted field before submitting.'
+          : `Please fix the ${errorCount} highlighted fields before submitting.`,
+      )
       const order: LetterErrorKey[] = [
         'office',
         'name',
@@ -171,28 +183,28 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
     return true
   }
 
-  const submit = async () => {
+  const submit = async (): Promise<boolean> => {
     const current = letterRef.current
     const snapshot = { ...current }
     const ref = await run(() => borrowSlipApi.submitBorrowRequest({ ...current }))
-    if (ref) {
-      rememberRequest(ref, 'borrow-slip')
-      setRefNo(ref)
-      setSent({ name: current.name, office: current.office })
-      setSubmittedSnapshot(snapshot)
-      letterRef.current = EMPTY
-      setLetter(EMPTY)
-      resetValidation()
-    }
+    if (!ref) return false
+    rememberRequest(ref, 'borrow-slip')
+    setRefNo(ref)
+    setSuccessOpen(true)
+    setSent({ name: current.name, office: current.office })
+    setSubmittedSnapshot(snapshot)
+    letterRef.current = EMPTY
+    setLetter(EMPTY)
+    resetValidation()
+    onSubmitted?.()
+    return true
   }
 
   const clearLetter = () => {
-    if (window.confirm('Clear every field on this request letter?')) {
-      letterRef.current = EMPTY
-      setLetter(EMPTY)
-      resetValidation()
-      setValidationError('')
-    }
+    letterRef.current = EMPTY
+    setLetter(EMPTY)
+    resetValidation()
+    setValidationError('')
   }
 
   if (refNo) {
@@ -280,7 +292,10 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                 <button
                   type="button"
                   className="srf-btn srf-btn-secondary"
-                  onClick={onFillSlip}
+                  onClick={() => {
+                    setSuccessOpen(false)
+                    onFillSlip()
+                  }}
                 >
                   I Already Have an Accepted Request
                 </button>
@@ -288,8 +303,10 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                   type="button"
                   className="srf-btn srf-btn-secondary"
                   onClick={() => {
+                    setSuccessOpen(false)
                     setRefNo('')
                     setSubmittedSnapshot(null)
+                    onResetSubmitted?.()
                   }}
                 >
                   Submit Another Letter
@@ -299,7 +316,10 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
               <button
                 type="button"
                 className="srf-btn srf-btn-primary"
-                onClick={() => navigate(trackPath(refNo))}
+                onClick={() => {
+                  setSuccessOpen(false)
+                  navigate(trackPath(refNo))
+                }}
               >
                 Track Request
               </button>
@@ -324,12 +344,12 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
 
         {/* Large animated success shown after the request letter is submitted */}
         <SuccessModal
-          open={Boolean(refNo)}
+          open={successOpen}
           refNo={refNo}
           kind="borrow-slip"
           heading="Request letter submitted"
           message="Your equipment borrow request letter has been received by ICT/ITSD for review."
-          onClose={() => {}}
+          onClose={() => setSuccessOpen(false)}
         />
       </>
     )
@@ -345,6 +365,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
         <form
           className="srf-form"
           noValidate
+          aria-busy={busy}
           onSubmit={(e) => {
             e.preventDefault()
             void validate().then((ok) => {
@@ -418,7 +439,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                 <div className="srf-select-wrap">
                   <select
                     id={fieldId('office')}
-                    className={`srf-select${!letter.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : ''}`}
+                    className={`srf-select${!letter.office ? ' srf-select-placeholder' : ''}${fieldErrors.office ? ' is-error' : isFieldValid('office', letter) ? ' is-valid' : ''}`}
                     value={letter.office}
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.office)}
@@ -448,7 +469,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                 <input
                   id={fieldId('name')}
                   type="text"
-                  className={`srf-input${fieldErrors.name ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.name ? ' is-error' : isFieldValid('name', letter) ? ' is-valid' : ''}`}
                   placeholder="Full name of requester"
                   value={letter.name}
                   aria-required="true"
@@ -471,7 +492,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                 <input
                   id={fieldId('contactNumber')}
                   type="tel"
-                  className={`srf-input${fieldErrors.contactNumber ? ' is-error' : ''}`}
+                  className={`srf-input${fieldErrors.contactNumber ? ' is-error' : isFieldValid('contactNumber', letter) ? ' is-valid' : ''}`}
                   placeholder="e.g. 0912 345 6789"
                   value={letter.contactNumber}
                   aria-invalid={Boolean(fieldErrors.contactNumber)}
@@ -540,7 +561,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                   <input
                     id={fieldId('equipmentRequested')}
                     type="text"
-                    className={`srf-input${fieldErrors.equipmentRequested ? ' is-error' : ''}`}
+                    className={`srf-input${fieldErrors.equipmentRequested ? ' is-error' : isFieldValid('equipmentRequested', letter) ? ' is-valid' : ''}`}
                     placeholder="e.g. Projector, Laptop, White Screen"
                     value={letter.equipmentRequested}
                     aria-required="true"
@@ -564,7 +585,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                   <input
                     id={fieldId('activity')}
                     type="text"
-                    className={`srf-input${fieldErrors.activity ? ' is-error' : ''}`}
+                    className={`srf-input${fieldErrors.activity ? ' is-error' : isFieldValid('activity', letter) ? ' is-valid' : ''}`}
                     placeholder="Official event, meeting, or seminar"
                     value={letter.activity}
                     aria-required="true"
@@ -601,7 +622,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                   <input
                     id={fieldId('returnDate')}
                     type="date"
-                    className={`srf-input${fieldErrors.returnDate ? ' is-error' : ''}`}
+                    className={`srf-input${fieldErrors.returnDate ? ' is-error' : isFieldValid('returnDate', letter) ? ' is-valid' : ''}`}
                     value={letter.returnDate}
                     aria-invalid={Boolean(fieldErrors.returnDate)}
                     aria-describedby={fieldErrors.returnDate ? fieldId('returnDate-err') : undefined}
@@ -672,7 +693,8 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                 <button
                   type="button"
                   className="srf-btn srf-btn-secondary"
-                  onClick={clearLetter}
+                  onClick={() => setClearOpen(true)}
+                  disabled={busy}
                 >
                   Clear Form
                 </button>
@@ -680,6 +702,7 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
                   type="button"
                   className="srf-btn srf-btn-secondary"
                   onClick={() => setPreviewing(true)}
+                  disabled={busy}
                 >
                   Print Preview
                 </button>
@@ -720,9 +743,26 @@ export function BorrowRequestLetter({ onFillSlip }: { onFillSlip: () => void }) 
         confirmLabel="Submit request letter"
         cancelLabel="Keep editing"
         busy={busy}
+        error={error}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
-          void submit().then(() => setConfirmOpen(false))
+          void submit().then((ok) => {
+            if (ok) setConfirmOpen(false)
+          })
+        }}
+      />
+
+      <ConfirmModal
+        open={clearOpen}
+        title="Clear this request letter?"
+        description="All entries on this letter will be removed from this browser. This cannot be undone."
+        danger
+        confirmLabel="Clear letter"
+        cancelLabel="Keep entries"
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          clearLetter()
+          setClearOpen(false)
         }}
       />
     </>

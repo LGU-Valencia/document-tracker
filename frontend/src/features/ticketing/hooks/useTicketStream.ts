@@ -38,8 +38,9 @@ export function useTicketStream({ enabled = true, onEvent }: UseTicketStreamOpti
 
 /** True when the event is one that should trigger a data reload on ticketing pages. */
 export function isTicketReloadEvent(event: TicketStreamEvent): boolean {
-  const type = event.type;
-  // 'system' covers ticketing notifications (new request, assignment,
-  // priority/status changes) plus system messages.
-  return type === 'system';
+  // Ticketing notifications are 'system' notifications whose link points at a
+  // ticketing route (default '/ticketing/dashboard'). Keep missing links as a
+  // safe fallback so an older payload still refreshes the pages.
+  if (event.type !== 'system') return false;
+  return !event.link || event.link.startsWith('/ticketing');
 }

@@ -7,6 +7,8 @@ interface ConfirmModalProps {
   open: boolean;
   title: string;
   description?: ReactNode;
+  /** Optional API error shown inside the dialog so the user can retry or cancel. */
+  error?: string;
   /** Renders a warning icon and a danger-styled confirm button. */
   danger?: boolean;
   confirmLabel?: string;
@@ -29,6 +31,7 @@ export function ConfirmModal({
   open,
   title,
   description,
+  error,
   danger = false,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
@@ -39,12 +42,17 @@ export function ConfirmModal({
   const [confirming, setConfirming] = useState(false);
   const isBusy = busy || confirming;
 
-  // Reset the internal guard whenever the modal is (re)opened or closed.
+  // Reset the internal guard whenever the modal closes or the caller's request finishes.
   useEffect(() => {
     if (!open) setConfirming(false);
   }, [open]);
 
+  useEffect(() => {
+    if (!busy) setConfirming(false);
+  }, [busy]);
+
   const handleConfirm = () => {
+    if (isBusy) return;
     setConfirming(true);
     onConfirm();
   };
@@ -73,8 +81,20 @@ export function ConfirmModal({
         </>
       }
     >
-      {description ? (
-        <div className="text-sm text-slate-600 leading-relaxed">{description}</div>
+      {(description || error) ? (
+        <div className="space-y-3">
+          {description ? (
+            <div className="text-sm text-slate-600 leading-relaxed">{description}</div>
+          ) : null}
+          {error ? (
+            <p
+              className="ui-fade-in rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </Modal>
   );

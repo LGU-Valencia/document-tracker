@@ -48,9 +48,12 @@ export function useBorrowSlipForm() {
 
   const [offices, setOffices] = useState<string[]>(OFFICES)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
   const [loadingRequest, setLoadingRequest] = useState(false)
   const [loadNotice, setLoadNotice] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [successOpen, setSuccessOpen] = useState(false)
   const [apiError, setApiError] = useState('')
   const [validationError, setValidationError] = useState('')
   const [lastInfo, setLastInfo] = useState<{ ref: string; name: string; office: string } | null>(null)
@@ -62,6 +65,7 @@ export function useBorrowSlipForm() {
     syncErroredFields,
     validateAll,
     resetValidation,
+    isFieldValid,
   } = useFormValidation(BORROW_SLIP_SCHEMA)
 
   useEffect(() => {
@@ -95,7 +99,11 @@ export function useBorrowSlipForm() {
     const nextSlip = { ...slipRef.current, [key]: value }
     slipRef.current = nextSlip
     setSlip(nextSlip)
-    if (key === 'refNo') setLoadNotice('')
+    if (key === 'refNo') {
+      setLoadNotice('')
+      setLoadError('')
+    }
+    if (apiError) setApiError('')
     if (isValidatedSlipKey(key)) {
       syncFieldOnChange(key, nextSlip, { revalidateIfTouched: key === 'office' })
     }
@@ -121,7 +129,9 @@ export function useBorrowSlipForm() {
 
   /** Fills Office, Name and Activity from the accepted request letter. */
   const loadRequest = async () => {
+    if (loadingRequest) return
     setApiError('')
+    setLoadError('')
     setLoadNotice('')
     setLoadingRequest(true)
     try {
@@ -143,12 +153,12 @@ export function useBorrowSlipForm() {
       setSlip(nextSlip)
       syncErroredFields(nextSlip)
       if (r.status !== 'accepted') {
-        setApiError('A borrow slip was already submitted for this request.')
+        setLoadError('A borrow slip was already submitted for this request.')
       } else {
         setLoadNotice(`Details loaded from accepted request ${r.refNo}.`)
       }
     } catch (e) {
-      setApiError(e instanceof Error ? e.message : 'Could not load that request.')
+      setLoadError(e instanceof Error ? e.message : 'Could not load that request.')
     } finally {
       setLoadingRequest(false)
     }
@@ -156,15 +166,21 @@ export function useBorrowSlipForm() {
 
   const handleSubmit = async (): Promise<BorrowSlipFieldErrors | null> => {
     setSubmitted(false)
+    setSuccessOpen(false)
     setApiError('')
     const current = slipRef.current
     const nextErrors = validateAll(current)
+    const errorCount = Object.keys(nextErrors).length
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (errorCount > 0) {
       if (nextErrors.refNo) {
         setValidationError('Enter the reference number of your accepted request letter first (it starts with BR-).')
       } else {
-        setValidationError('Please fill in Office, Name, Activity, and choose at least one Equipment type first.')
+        setValidationError(
+          errorCount === 1
+            ? 'Please fix the highlighted field before submitting.'
+            : `Please fix the ${errorCount} highlighted fields before submitting.`,
+        )
       }
       return nextErrors
     }
@@ -173,8 +189,10 @@ export function useBorrowSlipForm() {
     return null
   }
 
-  /** The actual API call, executed only after the user confirms the submission. */
-  const confirmSubmit = async (): Promise<BorrowSlipFieldErrors | null> => {
+  /** The actual API call, executed only after the user confirms the submission. Returns true on success. */
+  const confirmSubmit = async (): Promise<boolean> => {
+    if (submittingRef.current) return false
+    submittingRef.current = true
     setSubmitted(false)
     setApiError('')
     const current = slipRef.current
@@ -185,28 +203,34 @@ export function useBorrowSlipForm() {
       slipRef.current = emptySlip
       setSlip(emptySlip)
       resetValidation()
+      setValidationError('')
       setLoadNotice('')
+      setLoadError('')
       setSubmitted(true)
-      return null
+      setSuccessOpen(true)
+      return true
     } catch (e) {
       setApiError(e instanceof Error ? e.message : 'Could not submit your borrow slip. Please try again.')
-      return null
+      return false
     } finally {
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
 
+  const resetSubmitted = () => setSuccessOpen(false)
+
   const clearSlip = () => {
-    if (window.confirm('Clear every field on this slip?')) {
-      slipRef.current = emptySlip
-      setSlip(emptySlip)
-      resetValidation()
-      setValidationError('')
-      setApiError('')
-      setLoadNotice('')
-      setSubmitted(false)
-      setLastInfo(null)
-    }
+    slipRef.current = emptySlip
+    setSlip(emptySlip)
+    resetValidation()
+    setValidationError('')
+    setApiError('')
+    setLoadNotice('')
+    setLoadError('')
+    setSubmitted(false)
+    setSuccessOpen(false)
+    setLastInfo(null)
   }
 
   return {
@@ -218,13 +242,17 @@ export function useBorrowSlipForm() {
     submitting,
     loadingRequest,
     loadNotice,
+    loadError,
     submitted,
+    successOpen,
     lastInfo,
     error: validationError || apiError,
+    apiError,
     fieldErrors,
+    isFieldValid,
     handleSubmit,
     confirmSubmit,
-    resetSubmitted: () => setSubmitted(false),
+    resetSubmitted,
     clearSlip,
     loadRequest,
   }

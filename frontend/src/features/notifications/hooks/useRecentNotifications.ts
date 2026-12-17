@@ -6,6 +6,7 @@ import type { NotificationItem } from '@/features/notifications/types/notificati
 export interface UseRecentNotificationsReturn {
   items: NotificationItem[];
   loading: boolean;
+  error: string | null;
   refresh: () => Promise<void>;
   markRead: (id: string) => Promise<void>;
 }
@@ -17,24 +18,26 @@ export function useRecentNotifications(
 ): UseRecentNotificationsReturn {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const list = await notificationsService.list({
         pageSize: limit,
         ...(unreadOnly ? { read: false } : {}),
       });
       setItems(list.items);
-    } catch {
-      // Bell is decorative; swallow.
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load notifications.');
     } finally {
       setLoading(false);
     }
   }, [limit, unreadOnly]);
 
   useEffect(() => {
-    if (active) refresh();
+    if (active) void refresh();
   }, [active, refresh]);
 
   // Live push: prepend new notifications and bump the unread count.
@@ -59,11 +62,11 @@ export function useRecentNotifications(
         await notificationsService.markRead([id]);
       } catch {
         // Re-sync from server on failure.
-        refresh();
+        void refresh();
       }
     },
     [unreadOnly, refresh],
   );
 
-  return { items, loading, refresh, markRead };
+  return { items, loading, error, refresh, markRead };
 }

@@ -60,6 +60,12 @@
   color: #334155;
   white-space: nowrap;
 }
+@media (max-width: 480px) {
+  .ticket-scope .srf-autosave {
+    white-space: normal;
+    line-height: 1.35;
+  }
+}
 
 .ticket-scope .srf-autosave-dot {
   width: 7px;
@@ -329,6 +335,19 @@
 .ticket-scope .srf-textarea.is-error:focus {
   border-color: #e11d48;
   outline: 3px solid rgba(225, 29, 72, 0.22);
+}
+
+/* Subtle positive feedback once a field is valid (never overrides focus or error) */
+.ticket-scope .srf-input.is-valid:not(:focus):not(.is-error),
+.ticket-scope .srf-select.is-valid:not(:focus):not(.is-error),
+.ticket-scope .srf-textarea.is-valid:not(:focus):not(.is-error) {
+  border-color: #6ee7b7;
+}
+
+.ticket-scope .srf-input.is-valid:not(:focus):not(.is-error):hover,
+.ticket-scope .srf-select.is-valid:not(:focus):not(.is-error):hover,
+.ticket-scope .srf-textarea.is-valid:not(:focus):not(.is-error):hover {
+  border-color: #34d399;
 }
 
 .ticket-scope .srf-error-msg {
@@ -740,5 +759,13 @@
 
   .ticket-scope .srf-print-only {
     display: block !important;
+  }
+
+  /* Dialogs and popovers render outside .ticket-scope; never print them. */
+  body > [role='dialog'],
+  body > [aria-modal='true'],
+  .success-modal-overlay,
+  .toast-root {
+    display: none !important;
   }
 }

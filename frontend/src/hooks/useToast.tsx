@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { prefersReducedMotion } from '@/lib/motion';
 
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -47,15 +48,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (closingIds.current.has(id)) return;
     closingIds.current.add(id);
     setToasts(prev => prev.map(t => (t.id === id ? { ...t, closing: true } : t)));
-    const reduceMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = window.setTimeout(() => {
       removalTimers.current.delete(id);
       closingIds.current.delete(id);
       setToasts(prev => prev.filter(t => t.id !== id));
-    }, reduceMotion ? 0 : 150);
+    }, prefersReducedMotion() ? 0 : 150);
     removalTimers.current.set(id, timer);
   }, []);
 
@@ -77,9 +74,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="fixed top-4 right-4 z-[60] flex flex-col gap-2 w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
+        className="toast-root fixed top-4 right-4 z-[60] flex flex-col gap-2 w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
         aria-live="polite"
         aria-atomic="false"
+        role="region"
+        aria-label="Notifications"
       >
         {toasts.map(t => {
           const Icon = variantStyles[t.variant].icon;
@@ -104,7 +103,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(t.id)}
-                  className="text-slate-400 hover:text-slate-600 shrink-0 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  className="-m-1 p-1 text-slate-400 hover:text-slate-600 shrink-0 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                   aria-label="Dismiss"
                 >
                   <X className="w-4 h-4" />

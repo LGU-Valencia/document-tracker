@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download } from 'lucide-react';
 import { attachmentsService } from '@/features/documents/services/documents.service';
-import { AttachmentPreview } from '@/features/documents/components/AttachmentPreview';
+
+// The preview pulls in react-pdf + docx-preview, so it is lazy-loaded.
+const AttachmentPreview = lazy(() =>
+  import('@/features/documents/components/AttachmentPreview').then(m => ({ default: m.AttachmentPreview })),
+);
 
 export function AttachmentViewerPage() {
   const { id } = useParams<{ id: string }>();
@@ -27,7 +32,15 @@ export function AttachmentViewerPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto flex flex-col items-center gap-4 py-6 px-4">
-        <AttachmentPreview attachmentId={id} />
+        <Suspense
+          fallback={
+            <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
+              <span className="text-sm text-slate-500">Loading preview…</span>
+            </div>
+          }
+        >
+          <AttachmentPreview attachmentId={id} />
+        </Suspense>
       </div>
     </div>
   );

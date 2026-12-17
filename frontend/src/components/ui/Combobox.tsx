@@ -239,6 +239,7 @@ export function Combobox({
           <div
             className={cn(
               'ui-menu-in absolute z-50 mt-1 w-full max-h-72 overflow-auto bg-white border border-slate-200 rounded-md shadow-lg origin-top',
+              'max-h-[min(18rem,calc(100dvh-1rem))]',
             )}
             ref={listRef}
             id={inputId ? `${inputId}-listbox` : undefined}

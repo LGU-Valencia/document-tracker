@@ -45,7 +45,7 @@ export function MyRequests({ refreshKey, onOpen }: { refreshKey: number; onOpen:
                 <span className="my-ref">{m.ref}</span>
                 <span className="my-kind">{m.kind === 'borrow-slip' ? 'Borrow request' : 'Service request'}</span>
               </button>
-              {r ? <StatusBadge status={r.status} labels={r.kind === 'borrow-slip' ? BR_STATUS_LABELS : SR_STATUS_LABELS} /> : <span className="my-wait">â€¦</span>}
+              {r ? <StatusBadge status={r.status} labels={r.kind === 'borrow-slip' ? BR_STATUS_LABELS : SR_STATUS_LABELS} /> : <span className="my-wait" aria-label="Loading status">…</span>}
               <button
                 type="button"
                 className="my-x"

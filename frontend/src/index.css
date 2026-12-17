@@ -298,3 +298,79 @@ tbody tr.ui-row-in {
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   Phase 5 — responsive polish, touch, and accessibility helpers
+   ===================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Prevent iOS Safari from zooming into 16px+ form controls on focus. */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Keep the page behind overlays from scrolling on touch devices. */
+body.modal-open,
+body.sheet-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Smooth, momentum scrolling for horizontal table/card scroll areas. */
+.ui-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/* Visible keyboard focus for custom interactive elements (row menus, chips,
+   dots) that rely on Tailwind focus-visible rings. */
+.ui-focusable:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+/* Guarantee long reference numbers, ticket ids, and descriptions wrap
+   instead of pushing the page width. */
+.ui-break-words {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Dialog footers: stack primary-first on narrow screens, keep the row on sm+. */
+.ui-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+.ui-dialog-footer > * {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .ui-dialog-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .ui-dialog-footer > * {
+    width: auto;
+  }
+}
+
+/* Bottom sheets/drawers: never overflow a narrow screen and leave room for
+   the device gesture bar. */
+@media (max-width: 767px) {
+  [data-sidebar='sidebar'] {
+    max-width: calc(100vw - 1rem);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+  }
+}

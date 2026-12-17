@@ -9,6 +9,8 @@ interface Column<T> {
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
   sortValue?: (row: T) => string | number | null | undefined;
+  /** Pin the column to the right edge so row actions stay visible while the table scrolls horizontally. */
+  stickyRight?: boolean;
 }
 
 interface TableProps<T> {
@@ -40,8 +42,9 @@ export function Table<T>({
 }: TableProps<T>) {
   const cellPadding = compact ? 'px-3 py-2' : 'px-4 py-3';
   const headPadding = compact ? 'px-3 py-2' : 'px-4 py-3';
+  const hasSticky = columns.some(col => col.stickyRight);
   return (
-    <div className={cn('max-w-full overflow-x-auto border border-slate-200 rounded-lg bg-white', className)}>
+    <div className={cn('ui-scroll-x max-w-full overflow-x-auto border border-slate-200 rounded-lg bg-white', className)}>
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-slate-50/80 border-b border-slate-200">
@@ -55,13 +58,15 @@ export function Table<T>({
                   col.align === 'center' && 'text-center',
                   col.align === 'right' && 'text-right',
                   !col.align && 'text-left',
-                  col.sortable && onSort && 'cursor-pointer select-none transition-colors duration-150 hover:text-slate-700'
+                  col.sortable && onSort && 'cursor-pointer select-none transition-colors duration-150 hover:text-slate-700',
+                  col.stickyRight &&
+                    cn('sticky right-0 z-10 bg-slate-50', hasSticky && col.key === columns[columns.length - 1]?.key && 'shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.12)]')
                 )}
                 onClick={col.sortable && onSort ? () => onSort(col.key) : undefined}
               >
                 <span className="inline-flex items-center gap-1.5">
                   {col.header}
-                  {col.sortable && sortKey === col.key && (
+                  {col.sortable && onSort && sortKey === col.key && (
                     <span className="text-slate-400 text-[10px]">
                       {sortDirection === 'asc' ? '▲' : '▼'}
                     </span>
@@ -100,7 +105,9 @@ export function Table<T>({
                       cellPadding,
                       'text-slate-700 align-top',
                       col.align === 'center' && 'text-center',
-                      col.align === 'right' && 'text-right'
+                      col.align === 'right' && 'text-right',
+                      col.stickyRight &&
+                        cn('sticky right-0 z-10 bg-white', hasSticky && col.key === columns[columns.length - 1]?.key && 'shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.12)]')
                     )}
                   >
                     {col.cell(row, idx)}

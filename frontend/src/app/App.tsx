@@ -1,4 +1,5 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+﻿import { lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '@/features/authentication/hooks/useAuth';
 import { ToastProvider } from '@/hooks/useToast';
 import { ConfirmDialogProvider } from '@/components/ui/ConfirmDialog';
@@ -13,7 +14,6 @@ import { ChangePasswordPage } from '@/features/authentication/pages/ChangePasswo
 import { DashboardPage } from '@/features/documents/pages/DashboardPage';
 import { DocumentsListPage } from '@/features/documents/pages/DocumentsListPage';
 import { DocumentDetailPage } from '@/features/documents/pages/DocumentDetailPage';
-import { AttachmentViewerPage } from '@/features/documents/pages/AttachmentViewerPage';
 import { InboxPage } from '@/features/documents/pages/InboxPage';
 import { OutboxPage } from '@/features/documents/pages/OutboxPage';
 import { ArchivePage } from '@/features/documents/pages/ArchivePage';
@@ -39,6 +39,23 @@ import { TrackPage } from '@/features/ticket/user/page/TrackPage';
 import { TICKET_ROUTES } from '@/app/ticketRoutes';
 import { RECIPIENT_TRACKING_ROLES } from '@/constants';
 
+/**
+ * Routes that load the heavy PDF/DOCX preview libraries (react-pdf, docx-preview)
+ * are split out so those ~1 MB of vendor code only load on the pages that need them.
+ * The same Suspense fallback is used everywhere so loading behaviour stays identical.
+ */
+const AttachmentViewerPage = lazy(() =>
+  import('@/features/documents/pages/AttachmentViewerPage').then(m => ({ default: m.AttachmentViewerPage })),
+);
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center py-12" role="status" aria-live="polite">
+      <span className="text-sm text-slate-500">Loading…</span>
+    </div>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter
@@ -58,7 +75,9 @@ future={{
                 path="/attachments/:id/view"
                 element={
                   <ProtectedRoute>
-                    <AttachmentViewerPage />
+                    <Suspense fallback={<PageFallback />}>
+                      <AttachmentViewerPage />
+                    </Suspense>
                   </ProtectedRoute>
                 }
               />
